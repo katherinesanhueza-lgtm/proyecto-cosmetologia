@@ -119,6 +119,33 @@
                         btn.onclick = function () { el.style.display = 'none'; };
                         el.appendChild(btn);
                     }
+
+                    var ddlCuenta = document.querySelector("select[id$='_Cuenta']");
+                    var txtImporte = document.querySelector("input[id$='_Importe']");
+                    if (ddlCuenta && txtImporte) {
+                        var sincronizarMontoCobro = function (conEfecto) {
+                            var opt = ddlCuenta.options[ddlCuenta.selectedIndex];
+                            if (!opt) return;
+                            var monto = opt.getAttribute('data-monto');
+                            if (monto !== null && monto !== '') {
+                                txtImporte.value = monto;
+                                if (conEfecto) {
+                                    txtImporte.style.borderColor = '#27AE60';
+                                    txtImporte.style.boxShadow = '0 0 0 3px rgba(39, 174, 96, 0.16)';
+                                    setTimeout(function () {
+                                        txtImporte.style.borderColor = '';
+                                        txtImporte.style.boxShadow = '';
+                                    }, 850);
+                                }
+                            } else {
+                                txtImporte.value = '';
+                            }
+                        };
+                        ddlCuenta.addEventListener('change', function () { sincronizarMontoCobro(true); });
+                        if (!txtImporte.value || txtImporte.value.trim() === '') {
+                            sincronizarMontoCobro(false);
+                        }
+                    }
                 })();
             </script>
         </asp:Panel>

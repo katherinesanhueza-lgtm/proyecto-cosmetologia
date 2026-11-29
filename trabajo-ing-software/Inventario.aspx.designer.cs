@@ -85,5 +85,10 @@ namespace trabajo_ing_software
         protected global::System.Web.UI.WebControls.Literal litInvStockTotal;
         protected global::System.Web.UI.WebControls.Literal litInvStockBajo;
         protected global::System.Web.UI.WebControls.Literal litInvLotes;
+        protected global::System.Web.UI.WebControls.DropDownList ddlMarca;
+        protected global::System.Web.UI.WebControls.Literal litCntTodos;
+        protected global::System.Web.UI.WebControls.Literal litCntDisp;
+        protected global::System.Web.UI.WebControls.Literal litCntBajo;
+        protected global::System.Web.UI.WebControls.Literal litCntSin;
     }
 }

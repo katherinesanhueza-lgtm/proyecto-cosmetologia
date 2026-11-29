@@ -175,6 +175,10 @@
                     <asp:Button ID="btnCerrarForm" runat="server" Text="&#215;" CssClass="btn btn-outline-secondary btn-sm modal-close-x" OnClick="btnCancelarPago_Click" CausesValidation="false" ToolTip="Cerrar ventana" />
                 </div>
 
+                <asp:Panel ID="pnlMensajeModal" runat="server" Visible="false" CssClass="alert alert-danger" style="margin-bottom: 14px;">
+                    <asp:Label ID="lblMensajeModal" runat="server"></asp:Label>
+                </asp:Panel>
+
                 <div class="form-grid-2col" style="margin-bottom: 16px;">
                     <div>
                         <label class="form-label fw-bold">1. Cuenta por Pagar *</label>
@@ -238,14 +242,19 @@
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
                 <h2 style="margin: 0; font-size: 20px;">Listado por Proveedor y Vencimiento</h2>
                 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                    <asp:TextBox ID="txtBuscar" runat="server" CssClass="form-control" style="max-width: 240px;" placeholder="Buscar laboratorio, RUT u OC..." AutoPostBack="true" OnTextChanged="Filtro_Changed"></asp:TextBox>
-                    <asp:DropDownList ID="ddlFiltroLab" runat="server" CssClass="form-select" style="max-width: 220px;" AutoPostBack="true" OnSelectedIndexChanged="Filtro_Changed"></asp:DropDownList>
-                    <asp:DropDownList ID="ddlFiltroEstado" runat="server" CssClass="form-select" style="max-width: 190px;" AutoPostBack="true" OnSelectedIndexChanged="Filtro_Changed">
+                    <asp:TextBox ID="txtBuscar" runat="server" CssClass="form-control" style="max-width: 220px;" placeholder="Buscar lab., RUT, OC o gu&iacute;a..." AutoPostBack="true" OnTextChanged="Filtro_Changed"></asp:TextBox>
+                    <asp:DropDownList ID="ddlFiltroLab" runat="server" CssClass="form-select" style="max-width: 210px;" AutoPostBack="true" OnSelectedIndexChanged="Filtro_Changed"></asp:DropDownList>
+                    <asp:DropDownList ID="ddlFiltroEstado" runat="server" CssClass="form-select" style="max-width: 185px;" AutoPostBack="true" OnSelectedIndexChanged="Filtro_Changed">
                         <asp:ListItem Value="PENDIENTES" Text="Pendientes y Parciales"></asp:ListItem>
                         <asp:ListItem Value="VENCIDAS" Text="Solo Vencidas"></asp:ListItem>
                         <asp:ListItem Value="Pagada" Text="Pagadas"></asp:ListItem>
                         <asp:ListItem Value="TODAS" Text="Todas las Cuentas"></asp:ListItem>
                     </asp:DropDownList>
+                    <asp:DropDownList ID="ddlOrdenar" runat="server" CssClass="form-select" style="max-width: 195px;" AutoPostBack="true" OnSelectedIndexChanged="Filtro_Changed">
+                        <asp:ListItem Value="RECIENTES" Text="M&aacute;s recientes primero"></asp:ListItem>
+                        <asp:ListItem Value="VENCIMIENTO" Text="Pr&oacute;ximas a vencer"></asp:ListItem>
+                    </asp:DropDownList>
+                    <asp:Button ID="btnActualizar" runat="server" Text="Actualizar" CssClass="btn btn-outline-secondary" OnClick="btnActualizar_Click" CausesValidation="false" />
                     <asp:Button ID="btnLimpiar" runat="server" Text="Limpiar" CssClass="btn btn-outline-secondary" OnClick="btnLimpiar_Click" CausesValidation="false" />
                 </div>
             </div>

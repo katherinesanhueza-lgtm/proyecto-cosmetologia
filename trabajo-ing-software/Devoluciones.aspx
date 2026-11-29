@@ -102,14 +102,14 @@
                         <Columns>
                             <asp:BoundField DataField="IdVariante" HeaderText="ID SKU" />
                             <asp:BoundField DataField="Producto" HeaderText="Producto / Variante" />
-                            <asp:BoundField DataField="CantidadOriginal" HeaderText="Cant. Vendida" />
+                            <asp:BoundField DataField="CantidadOriginal" HeaderText="Saldo Devolvible" />
                             <asp:BoundField DataField="PrecioUnitario" HeaderText="Precio Unit." DataFormatString="${0:N0}" />
                             <asp:TemplateField HeaderText="Cant. a Devolver">
                                 <ItemTemplate>
                                     <asp:HiddenField ID="hfIdVariante" runat="server" Value='<%# Eval("IdVariante") %>' />
                                     <asp:HiddenField ID="hfPrecioUnitario" runat="server" Value='<%# Eval("PrecioUnitario") %>' />
                                     <asp:HiddenField ID="hfCantOriginal" runat="server" Value='<%# Eval("CantidadOriginal") %>' />
-                                    <asp:TextBox ID="txtCantDevolver" runat="server" CssClass="form-control form-control-sm" TextMode="Number" Text='<%# Eval("CantidadDevolver") %>' style="width: 100px;"></asp:TextBox>
+                                    <asp:TextBox ID="txtCantDevolver" runat="server" CssClass="form-control form-control-sm" TextMode="Number" min="0" max='<%# Eval("CantidadOriginal") %>' Text='<%# Eval("CantidadDevolver") %>' style="width: 100px;"></asp:TextBox>
                                 </ItemTemplate>
                             </asp:TemplateField>
                         </Columns>
@@ -133,8 +133,9 @@
                         </div>
                     </div>
                     <div class="col-md-6" id="secBodegaReingreso" runat="server">
-                        <label class="form-label">Bodega de Destino</label>
+                        <label class="form-label">Bodega de Destino (bodega de salida original)</label>
                         <asp:DropDownList ID="ddlBodegaReingreso" runat="server" CssClass="form-select"></asp:DropDownList>
+                        <small class="text-muted d-block mt-1">Se selecciona autom&aacute;ticamente seg&uacute;n la bodega desde donde sali&oacute; la boleta o factura.</small>
                     </div>
                 </div>
             </div>

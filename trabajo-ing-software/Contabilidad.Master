@@ -111,9 +111,42 @@
         }
     }
 
+    protected void btnCerrarSesionGlobal_Click(object sender, EventArgs e)
+    {
+        Session.Clear();
+        Session.Abandon();
+        Response.Redirect("~/Login.aspx");
+    }
+
+    private static void OcultarLogoutDuplicado(Control contenedor)
+    {
+        if (contenedor == null) return;
+        foreach (Control ctrl in contenedor.Controls)
+        {
+            if (ctrl is Button btn && (string.Equals(btn.ID, "btnLogout", StringComparison.OrdinalIgnoreCase)
+                || (btn.Text != null && btn.Text.IndexOf("Cerrar", StringComparison.OrdinalIgnoreCase) >= 0)))
+            {
+                btn.Visible = false;
+            }
+            else if (ctrl is LinkButton lbtn && (string.Equals(lbtn.ID, "btnLogout", StringComparison.OrdinalIgnoreCase)
+                || (lbtn.Text != null && lbtn.Text.IndexOf("Cerrar", StringComparison.OrdinalIgnoreCase) >= 0)))
+            {
+                lbtn.Visible = false;
+            }
+            if (ctrl.HasControls())
+            {
+                OcultarLogoutDuplicado(ctrl);
+            }
+        }
+    }
+
     protected override void OnPreRender(EventArgs e)
     {
         base.OnPreRender(e);
+        bool autenticado = Session["IdUsuario"] != null;
+        if (btnCerrarSesionGlobal != null)
+            btnCerrarSesionGlobal.Visible = autenticado;
+        OcultarLogoutDuplicado(AccionesUsuario);
         if (Session["IdUsuario"] != null && int.TryParse(Convert.ToString(Session["IdUsuario"]), out int idUsr) && idUsr > 0)
         {
             try
@@ -150,7 +183,7 @@
     <link href="~/Content/bootstrap.min.css" rel="stylesheet" runat="server" />
     <link href="<%: ResolveUrl("~/Content/Estilos.css?v=2") %>" rel="stylesheet" />
     <link href="<%: ResolveUrl("~/Content/ComprasResumen.css?v=4") %>" rel="stylesheet" />
-    <link href="<%: ResolveUrl("~/Content/Contabilidad.css?v=19") %>" rel="stylesheet" />
+    <link href="<%: ResolveUrl("~/Content/Contabilidad.css?v=20") %>" rel="stylesheet" />
     <asp:ContentPlaceHolder ID="EstilosPagina" runat="server" />
 </head>
 <body>
@@ -172,6 +205,7 @@
                 </div>
                 <span class="usuario-avatar" aria-hidden="true"><%: InicialUsuario %></span>
                 <asp:ContentPlaceHolder ID="AccionesUsuario" runat="server" />
+                <asp:Button ID="btnCerrarSesionGlobal" runat="server" Text="Cerrar Sesi&oacute;n" CssClass="btn btn-outline-secondary btn-sm cierre-compras" OnClick="btnCerrarSesionGlobal_Click" CausesValidation="false" />
             </div>
         </header>
         <div class="erp-layout">

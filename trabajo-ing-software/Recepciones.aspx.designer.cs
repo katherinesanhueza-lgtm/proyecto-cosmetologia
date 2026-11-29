@@ -26,6 +26,8 @@ namespace trabajo_ing_software
 
         protected global::System.Web.UI.WebControls.Panel pnlFormularioRec;
         protected global::System.Web.UI.WebControls.Button btnCerrarForm;
+        protected global::System.Web.UI.WebControls.Panel pnlMensajeModal;
+        protected global::System.Web.UI.WebControls.Label lblMensajeModal;
 
         protected global::System.Web.UI.WebControls.DropDownList ddlOrdenCompra;
         protected global::System.Web.UI.WebControls.TextBox txtGuiaDespacho;
@@ -59,6 +61,9 @@ namespace trabajo_ing_software
         protected global::System.Web.UI.WebControls.Label lblModalFecha;
         protected global::System.Web.UI.WebControls.Label lblModalEstado;
         protected global::System.Web.UI.WebControls.GridView gvModalLotes;
+        protected global::System.Web.UI.WebControls.Label lblModalNeto;
+        protected global::System.Web.UI.WebControls.Label lblModalIva;
+        protected global::System.Web.UI.WebControls.Label lblModalTotalConIva;
         protected global::System.Web.UI.WebControls.Button btnCerrarModal2;
     }
 }

@@ -35,14 +35,15 @@ namespace trabajo_ing_software
 
             CargarLista(ddlClientes, "SELECT IdCliente AS Id, Nombre FROM cliente WHERE COALESCE(Activo, 1) = 1 ORDER BY Nombre", "Selecciona un cliente");
             CargarLista(ddlBodega, "SELECT IdBodega AS Id, Nombre FROM bodega WHERE Activo=1 ORDER BY Nombre", "Selecciona una bodega");
-            CargarProductos();
             InicializarCarrito();
 
-            // Seleccionar primera bodega activa si existe
+            // Seleccionar primera bodega activa si existe y cargar sus productos
             if (ddlBodega.Items.Count > 1)
             {
                 ddlBodega.SelectedIndex = 1;
             }
+            CargarProductos();
+            ConsultarStockTiempoReal();
 
             if (!string.IsNullOrEmpty(Request.QueryString["idCotizacion"]) && int.TryParse(Request.QueryString["idCotizacion"], out int idCot))
             {
@@ -125,9 +126,9 @@ namespace trabajo_ing_software
             }
         }
 
-        private static void CargarLista(DropDownList lista, string consulta, string opcion)
+        private static void CargarLista(DropDownList lista, string consulta, string opcion, params object[] parametros)
         {
-            lista.DataSource = VentaInventario.Consultar(consulta);
+            lista.DataSource = VentaInventario.Consultar(consulta, parametros);
             lista.DataTextField = "Nombre";
             lista.DataValueField = "Id";
             lista.DataBind();
@@ -136,10 +137,41 @@ namespace trabajo_ing_software
 
         private void CargarProductos()
         {
-            CargarLista(ddlProductos, @"SELECT v.IdVariante AS Id,
-                CONCAT(p.Nombre, ' · ', v.NombreVariante, ' (SKU: ', v.Sku, ') · $', FORMAT(v.PrecioVenta, 0, 'de_DE')) AS Nombre
-                FROM varianteproducto v JOIN producto p ON p.IdProducto=v.IdProducto
-                WHERE v.Activo=1 AND p.Activo=1 AND v.PrecioVenta>0 ORDER BY p.Nombre, v.Sku", "Selecciona un SKU / Producto");
+            string seleccionPrevia = ddlProductos.SelectedValue;
+
+            if (!int.TryParse(ddlBodega.SelectedValue, out int idBodega))
+            {
+                ddlProductos.Items.Clear();
+                ddlProductos.Items.Insert(0, new ListItem("Selecciona primero una bodega", ""));
+                return;
+            }
+
+            var dtProductos = VentaInventario.Consultar(@"SELECT v.IdVariante AS Id,
+                CONCAT(p.Nombre, ' · ', v.NombreVariante, ' (', v.Sku, ') · $', FORMAT(v.PrecioVenta, 0, 'de_DE'), ' · Stock: ', (COALESCE(i.StockActual, 0) - COALESCE(i.StockReservado, 0))) AS Nombre
+                FROM inventario i
+                INNER JOIN varianteproducto v ON v.IdVariante = i.IdVariante
+                INNER JOIN producto p ON p.IdProducto = v.IdProducto
+                WHERE i.IdBodega = @p0
+                  AND v.Activo = 1
+                  AND p.Activo = 1
+                  AND v.PrecioVenta > 0
+                  AND (COALESCE(i.StockActual, 0) - COALESCE(i.StockReservado, 0)) > 0
+                ORDER BY p.Nombre, v.Sku", idBodega);
+
+            ddlProductos.DataSource = dtProductos;
+            ddlProductos.DataTextField = "Nombre";
+            ddlProductos.DataValueField = "Id";
+            ddlProductos.DataBind();
+
+            string placeholder = dtProductos.Rows.Count > 0
+                ? "Selecciona un SKU / Producto"
+                : "Sin productos disponibles en esta bodega";
+            ddlProductos.Items.Insert(0, new ListItem(placeholder, ""));
+
+            if (!string.IsNullOrEmpty(seleccionPrevia) && ddlProductos.Items.FindByValue(seleccionPrevia) != null)
+            {
+                ddlProductos.SelectedValue = seleccionPrevia;
+            }
         }
 
         private DataTable Carrito => (DataTable)ViewState["Carrito"];
@@ -162,6 +194,23 @@ namespace trabajo_ing_software
 
         private void CargarDesdeCotizacion(int idCotizacion)
         {
+            var dtVentaExistente = VentaInventario.Consultar(
+                @"SELECT COALESCE(Folio, CONCAT(TipoDocumento, ' #', IdVenta)) AS Folio
+                  FROM venta
+                  WHERE IdCotizacion = @p0
+                    AND COALESCE(Estado, 'Emitida') <> 'Anulada'
+                    AND TipoDocumento <> 'Nota de Credito'
+                  LIMIT 1", idCotizacion);
+
+            if (dtVentaExistente.Rows.Count > 0)
+            {
+                string folioExistente = Convert.ToString(dtVentaExistente.Rows[0]["Folio"]);
+                ViewState["IdCotizacionOrigen"] = null;
+                pnlCotizacionInfo.Visible = false;
+                Mostrar($"La cotización N° {idCotizacion} ya fue convertida en venta ({folioExistente}).", false);
+                return;
+            }
+
             var dtCot = VentaInventario.Consultar(
                 "SELECT IdCotizacion, IdCliente, Total FROM cotizacion WHERE IdCotizacion = @p0", idCotizacion);
 
@@ -269,6 +318,7 @@ namespace trabajo_ing_software
 
         protected void ddlBodega_SelectedIndexChanged(object sender, EventArgs e)
         {
+            CargarProductos();
             ConsultarStockTiempoReal();
         }
 
@@ -501,6 +551,8 @@ namespace trabajo_ing_software
                 txtDescuento.Text = "0";
                 pnlCotizacionInfo.Visible = false;
                 ViewState["IdCotizacionOrigen"] = null;
+                CargarProductos();
+                ConsultarStockTiempoReal();
                 CargarResumenVentas();
 
                 Mostrar($"{tipoDoc} emitida exitosamente bajo N° {venta}. Se aplicó descuento FEFO y la integración contable automática.", true);

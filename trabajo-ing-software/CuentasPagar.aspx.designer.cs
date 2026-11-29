@@ -24,6 +24,8 @@ namespace trabajo_ing_software
         protected global::System.Web.UI.WebControls.Label lblMensaje;
         protected global::System.Web.UI.WebControls.Panel pnlFormPago;
         protected global::System.Web.UI.WebControls.Button btnCerrarForm;
+        protected global::System.Web.UI.WebControls.Panel pnlMensajeModal;
+        protected global::System.Web.UI.WebControls.Label lblMensajeModal;
         protected global::System.Web.UI.WebControls.DropDownList ddlCuentaPago;
         protected global::System.Web.UI.WebControls.Label lblDetalleCuentaSel;
         protected global::System.Web.UI.WebControls.DropDownList ddlPeriodo;
@@ -38,6 +40,8 @@ namespace trabajo_ing_software
         protected global::System.Web.UI.WebControls.TextBox txtBuscar;
         protected global::System.Web.UI.WebControls.DropDownList ddlFiltroLab;
         protected global::System.Web.UI.WebControls.DropDownList ddlFiltroEstado;
+        protected global::System.Web.UI.WebControls.DropDownList ddlOrdenar;
+        protected global::System.Web.UI.WebControls.Button btnActualizar;
         protected global::System.Web.UI.WebControls.Button btnLimpiar;
         protected global::System.Web.UI.WebControls.GridView gvCuentasPagar;
         protected global::System.Web.UI.WebControls.GridView gvPagos;

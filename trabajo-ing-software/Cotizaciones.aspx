@@ -13,6 +13,7 @@
         .badge-aceptado { background-color: #E8F8F0; color: #27AE60; padding: 4px 10px; border-radius: 12px; font-weight: 600; font-size: 12px; }
         .badge-vencido { background-color: #FFF3CD; color: #856404; padding: 4px 10px; border-radius: 12px; font-weight: 600; font-size: 12px; }
         .badge-rechazado { background-color: #FDEDEC; color: #C0392B; padding: 4px 10px; border-radius: 12px; font-weight: 600; font-size: 12px; }
+        .badge-convertida { background-color: #E8F8F0; color: #1E8449; border: 1px solid #A9DFBF; padding: 4px 11px; border-radius: 12px; font-weight: 600; font-size: 12px; display: inline-block; }
     </style>
 </asp:Content>
 
@@ -165,19 +166,22 @@
                         <asp:TemplateField HeaderText="Acciones" HeaderStyle-CssClass="text-center" ItemStyle-CssClass="text-center text-nowrap">
                             <ItemTemplate>
                                 <div class="d-inline-flex align-items-center gap-1 flex-nowrap">
+                                    <asp:Label ID="lblConvertida" runat="server" CssClass="badge-convertida"
+                                        Visible='<%# Convert.ToInt32(Eval("YaConvertida")) == 1 %>'
+                                        Text='<%# "Convertida · " + Eval("FolioVenta") %>'></asp:Label>
                                     <asp:LinkButton ID="btnConvertir" runat="server" CssClass="btn btn-primary btn-sm"
                                         CommandName="ConvertirVenta" CommandArgument='<%# Eval("IdCotizacion") %>'
-                                        Visible='<%# Eval("Estado").ToString() == "Vigente" || Eval("Estado").ToString() == "Aceptado" %>'>
+                                        Visible='<%# Convert.ToInt32(Eval("YaConvertida")) == 0 && (Eval("Estado").ToString() == "Vigente" || Eval("Estado").ToString() == "Aceptado") %>'>
                                         Convertir a Venta
                                     </asp:LinkButton>
                                     <asp:LinkButton ID="btnAceptar" runat="server" CssClass="btn btn-outline-secondary btn-sm"
                                         CommandName="MarcarAceptado" CommandArgument='<%# Eval("IdCotizacion") %>'
-                                        Visible='<%# Eval("Estado").ToString() == "Vigente" %>'>
+                                        Visible='<%# Convert.ToInt32(Eval("YaConvertida")) == 0 && Eval("Estado").ToString() == "Vigente" %>'>
                                         Aceptar
                                     </asp:LinkButton>
                                     <asp:LinkButton ID="btnRechazar" runat="server" CssClass="btn btn-outline-danger btn-sm"
                                         CommandName="MarcarRechazado" CommandArgument='<%# Eval("IdCotizacion") %>'
-                                        Visible='<%# Eval("Estado").ToString() == "Vigente" %>'>
+                                        Visible='<%# Convert.ToInt32(Eval("YaConvertida")) == 0 && Eval("Estado").ToString() == "Vigente" %>'>
                                         Rechazar
                                     </asp:LinkButton>
                                 </div>

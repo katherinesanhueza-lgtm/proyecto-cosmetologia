@@ -25,7 +25,7 @@ namespace trabajo_ing_software
         }
         public static void Ejecutar(string sql, params object[] args)
         { using (var c = Abrir()) using (var cmd = Comando(c, null, sql, args)) cmd.ExecuteNonQuery(); }
-        public static void Mover(int lote, int bodega, int usuario, string tipo, int cantidad, string motivo, int documento)
+        public static int Mover(int lote, int bodega, int usuario, string tipo, int cantidad, string motivo, int documento)
         {
             if (cantidad <= 0 || string.IsNullOrWhiteSpace(motivo) || motivo.Length > 255) throw new ArgumentException("Indica una cantidad positiva y una justificación de hasta 255 caracteres.");
             if (tipo != "Entrada" && tipo != "Salida" && tipo != "Ajuste positivo" && tipo != "Ajuste negativo") throw new ArgumentException("Tipo de movimiento inválido.");
@@ -94,6 +94,7 @@ namespace trabajo_ing_software
                             new[]{"1105","4901"},new[]{valorAjuste,-valorAjuste});
                     }
                     t.Commit();
+                    return idMovimiento;
                 }
                 catch { t.Rollback(); throw; }
             }
