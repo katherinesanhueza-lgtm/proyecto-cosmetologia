@@ -14,7 +14,7 @@ namespace trabajo_ing_software
     {
         protected PlaceHolder Interfaz;
         readonly Dictionary<string,Control> campos=new Dictionary<string,Control>();
-        Label mensaje; GridView tabla; string modulo; string consulta; object[] filtros;
+        Label mensaje; Label mensajeModal; GridView tabla; string modulo; string consulta; object[] filtros; int ultimoIdMovimiento;
         int Editar { get { int id; return int.TryParse(Request.QueryString["id"],out id)?id:0; } }
         protected override void OnInit(EventArgs e)
         {
@@ -40,8 +40,9 @@ namespace trabajo_ing_software
                     "<h2 style='font-size:22px;margin:6px 0 2px 0;font-family:\"Playfair Display\",Georgia,serif;color:var(--color-texto);'>"+HttpUtility.HtmlEncode(tituloModal)+"</h2>"+
                     "<div style='font-size:12px;color:var(--color-texto-suave);'>"+HttpUtility.HtmlEncode(Descripcion())+"</div></div>"+
                     "<button type='button' class='btn btn-outline-secondary btn-sm modal-close-x' onclick=\"cerrarModalGestion('"+urlBase+"',"+(Editar>0?"true":"false")+");\" title='Cerrar ventana'>&times;</button>"+
-                    "</div>"+
-                    "<div class='modal-section-box gestion-modal-grid'>"));
+                    "</div>"));
+                mensajeModal=new Label{ID="mensajeModal",EnableViewState=false}; Interfaz.Controls.Add(mensajeModal);
+                Interfaz.Controls.Add(new LiteralControl("<div class='modal-section-box gestion-modal-grid'>"));
                 try { Crear(true); }
                 catch(Exception ex){MostrarError(ex);}
                 Interfaz.Controls.Add(new LiteralControl("</div></div>"));
@@ -55,6 +56,14 @@ namespace trabajo_ing_software
             }
             Interfaz.Controls.Add(new LiteralControl("<section class='card-dermocosmetica mt-4'><div class='table-responsive'>"));
             tabla=new GridView{ID="tabla",AutoGenerateColumns=true,CssClass="table table-hover align-middle",GridLines=GridLines.None,EmptyDataText="No hay registros para los filtros seleccionados."};
+            if(modulo=="movimientos" || modulo=="historial")
+            {
+                tabla.RowDataBound += TablaMovimientos_RowDataBound;
+            }
+            else if(modulo=="alertas")
+            {
+                tabla.RowDataBound += TablaAlertas_RowDataBound;
+            }
             if(modulo=="productos" || modulo=="variantes" || modulo=="lotes")
             {
                 var colEd = new HyperLinkField{HeaderText="Acción",Text="Editar",DataNavigateUrlFields=new[]{"Id"},DataNavigateUrlFormatString="Gestion.aspx?m="+modulo+"&id={0}"};
@@ -90,7 +99,7 @@ namespace trabajo_ing_software
             grp.Controls.Add(new Label{Text=titulo,AssociatedControlID=id,CssClass="form-label"}); grp.Controls.Add(d);
             Interfaz.Controls.Add(grp); campos[id]=d;
         }
-        void Boton(string texto,EventHandler accion){var b=new Button{Text=texto,CssClass="btn btn-primary contabilidad-accion",CausesValidation=false};b.Click+=accion;Interfaz.Controls.Add(b);}
+        void Boton(string texto,EventHandler accion,bool primario=true){var b=new Button{Text=texto,CssClass=primario?"btn btn-primary contabilidad-accion":"btn btn-outline-secondary contabilidad-accion",CausesValidation=false};b.Click+=accion;Interfaz.Controls.Add(b);}
         string V(string id){var c=campos[id];return c is TextBox?((TextBox)c).Text.Trim():((DropDownList)c).SelectedValue;}
         int N(string id,int min=0){int n;if(!int.TryParse(V(id),out n)||n<min)throw new ArgumentException("Revisa el valor de "+id+" (mínimo "+min+").");return n;}
         object FK(string id){int n=N(id);return n==0?(object)null:n;}
@@ -121,20 +130,60 @@ namespace trabajo_ing_software
             else if(modulo=="movimientos")
             {
                 Opciones("Tipo","Operación","Entrada","Salida","Ajuste positivo","Ajuste negativo");
-                Lista("Lote","Lote / variante / bodega","SELECT l.IdLote Id,CONCAT(l.NumeroLote,' · ',v.Sku,' · ',COALESCE(b.Nombre,'Sin bodega'),' · saldo ',COALESCE(l.CantidadDisponible,0)) Nombre FROM lote l JOIN varianteproducto v ON v.IdVariante=l.IdVariante LEFT JOIN bodega b ON b.IdBodega=l.IdBodega ORDER BY l.IdLote DESC");
-                Lista("Bodega","Bodega","SELECT IdBodega Id,Nombre FROM bodega WHERE Activo=1");
+                var ddlLote = new DropDownList{ID="Lote",CssClass="form-select"};
+                var grpLote = new Panel{CssClass="contabilidad-campo"};
+                grpLote.Controls.Add(new Label{Text="Lote / variante / bodega",AssociatedControlID="Lote",CssClass="form-label"});
+                grpLote.Controls.Add(ddlLote);
+                Interfaz.Controls.Add(grpLote); campos["Lote"]=ddlLote;
+                var dtLotes = InventarioDatos.Tabla("SELECT l.IdLote Id, COALESCE(l.IdBodega, 0) IdBodega, CONCAT(l.NumeroLote,' · ',v.Sku,' · ',COALESCE(b.Nombre,'Sin bodega'),' · saldo ',COALESCE(l.CantidadDisponible,0)) Nombre FROM lote l JOIN varianteproducto v ON v.IdVariante=l.IdVariante LEFT JOIN bodega b ON b.IdBodega=l.IdBodega ORDER BY l.IdLote DESC");
+                foreach(DataRow filaLote in dtLotes.Rows)
+                {
+                    var itemLote = new ListItem(Convert.ToString(filaLote["Nombre"]), Convert.ToString(filaLote["Id"]));
+                    itemLote.Attributes["data-bodega"] = Convert.ToString(filaLote["IdBodega"]);
+                    ddlLote.Items.Add(itemLote);
+                }
+                Lista("Bodega","Bodega (se ajusta automáticamente según el lote)","SELECT IdBodega Id,Nombre FROM bodega WHERE Activo=1");
+                if(!IsPostBack && ddlLote.Items.Count > 0)
+                {
+                    string bodegaInicial = ddlLote.Items[0].Attributes["data-bodega"];
+                    var ddlBodega = (DropDownList)campos["Bodega"];
+                    if(!string.IsNullOrEmpty(bodegaInicial) && ddlBodega.Items.FindByValue(bodegaInicial) != null)
+                        ddlBodega.SelectedValue = bodegaInicial;
+                }
                 Texto("Cantidad","Cantidad de unidades",10,"number");Texto("Motivo","Motivo / justificación",255);
                 Lista("Compra","Detalle de recepción de compra","SELECT d.IdDetalleRec Id,CONCAT('Recepción #',d.IdRecepcion,' · detalle #',d.IdDetalleRec,' · ',v.Sku,' · ',d.Cantidad,' unidades') Nombre FROM detallerecepcion d JOIN varianteproducto v ON v.IdVariante=d.IdVariante WHERE NOT EXISTS(SELECT 1 FROM movimientoinventario m WHERE m.Origen='Entrada' AND m.IdDetalleOrigen=d.IdDetalleRec)",true);
                 Lista("Venta","Detalle de venta","SELECT d.IdVentaDetalle Id,CONCAT('Venta #',d.IdVenta,' · detalle #',d.IdVentaDetalle,' · ',v.Sku,' · ',d.Cantidad,' unidades') Nombre FROM ventadetalle d JOIN varianteproducto v ON v.IdVariante=d.IdVariante WHERE NOT EXISTS(SELECT 1 FROM movimientoinventario m WHERE m.Origen='Salida' AND m.IdDetalleOrigen=d.IdVentaDetalle)",true);
-                Interfaz.Controls.Add(new LiteralControl("<p class='gestion-modal-nota'>Entradas: selecciona una recepción de Compras. Salidas: selecciona un detalle de Ventas. Para pérdidas, daños o diferencias usa un ajuste e indica el motivo.</p>"));
+                Interfaz.Controls.Add(new LiteralControl("<p class='gestion-modal-nota'>Al elegir un lote se selecciona automáticamente su bodega. Para mermas, productos vencidos o dañados selecciona <strong>Ajuste negativo</strong> e indica el motivo.</p>"));
             }
             else
             {
                 Texto("Buscar","Producto, SKU o número de lote",150);
+                var txtBuscar = (TextBox)campos["Buscar"];
+                txtBuscar.Attributes["placeholder"] = "Escribe producto, SKU o lote...";
+                txtBuscar.Attributes["autocomplete"] = "off";
                 Lista("Bodega","Bodega","SELECT IdBodega Id,Nombre FROM bodega WHERE Activo=1",true);
-                if(modulo=="historial") {Texto("Desde","Desde",10,"date");Texto("Hasta","Hasta",10,"date");Opciones("Tipo","Tipo","Todos","Entrada","Salida","Ajuste positivo","Ajuste negativo");}
-                else Opciones("Estado","Estado","Todos","Disponible","Stock bajo","Sin stock","Próximo a vencer","Vencido");
-                Boton("Consultar",(s,e)=>{});Boton("Exportar CSV",Exportar);return;
+                ((DropDownList)campos["Bodega"]).AutoPostBack = true;
+                if(modulo=="historial")
+                {
+                    Texto("Desde","Desde",10,"date");Texto("Hasta","Hasta",10,"date");
+                    ((TextBox)campos["Desde"]).AutoPostBack = true;
+                    ((TextBox)campos["Hasta"]).AutoPostBack = true;
+                    Opciones("Tipo","Tipo","Todos","Entrada","Salida","Ajuste positivo","Ajuste negativo");
+                    ((DropDownList)campos["Tipo"]).AutoPostBack = true;
+                }
+                else if(modulo=="alertas")
+                {
+                    Opciones("Estado","Estado","Todos","Stock bajo","Sin stock","Próximo a vencer","Vencido");
+                    ((DropDownList)campos["Estado"]).AutoPostBack = true;
+                }
+                else
+                {
+                    Opciones("Estado","Estado","Todos","Disponible","Stock bajo","Sin stock","Próximo a vencer","Vencido");
+                    ((DropDownList)campos["Estado"]).AutoPostBack = true;
+                }
+                Boton("Limpiar filtros", LimpiarFiltrosConsulta, false);
+                Boton("Exportar CSV", Exportar, true);
+                return;
             }
             if(esModal)
             {
@@ -184,13 +233,98 @@ namespace trabajo_ing_software
                     }
                 }
                 else if(modulo=="movimientos")
-                {string tipo=V("Tipo");InventarioDatos.Mover(N("Lote",1),N("Bodega",1),UsuarioInventario,tipo,N("Cantidad",1),Requerido("Motivo"),tipo=="Entrada"?N("Compra",1):tipo=="Salida"?N("Venta",1):0);}
+                {
+                    string tipo=V("Tipo");
+                    int cantMov = N("Cantidad",1);
+                    ultimoIdMovimiento = InventarioDatos.Mover(N("Lote",1),N("Bodega",1),UsuarioInventario,tipo,cantMov,Requerido("Motivo"),tipo=="Entrada"?N("Compra",1):tipo=="Salida"?N("Venta",1):0);
+                    string nombreBodega = ((DropDownList)campos["Bodega"]).SelectedItem != null ? ((DropDownList)campos["Bodega"]).SelectedItem.Text : "";
+                    string notaExtra = tipo == "Ajuste negativo" ? " Merma y pérdida financiera contabilizadas automáticamente." : " Existencias actualizadas en Kardex.";
+                    mensaje.Text = HttpUtility.HtmlEncode("Movimiento #" + ultimoIdMovimiento + " registrado (" + tipo + " · " + cantMov + " unid. en " + nombreBodega + ")." + notaExtra);
+                    mensaje.CssClass = "alert alert-success d-block";
+                    ((TextBox)campos["Cantidad"]).Text = "";
+                    ((TextBox)campos["Motivo"]).Text = "";
+                    RecargarLotesMovimientos();
+                    ClientScript.RegisterStartupScript(GetType(), "cerrarModalGestionOk", "var m=document.getElementById('modalGestion');if(m)m.style.display='none';", true);
+                    return;
+                }
                 mensaje.Text="Registro guardado correctamente.";mensaje.CssClass="alert alert-success d-block";
                 ClientScript.RegisterStartupScript(GetType(), "cerrarModalGestionOk", "var m=document.getElementById('modalGestion');if(m)m.style.display='none';", true);
             }
-            catch(Exception ex){MostrarError(ex);}
+            catch(Exception ex)
+            {
+                MostrarError(ex, true);
+                ClientScript.RegisterStartupScript(GetType(), "abrirModalGestionErr", "var m=document.getElementById('modalGestion');if(m)m.style.display='flex';", true);
+            }
         }
-        void MostrarError(Exception ex){System.Diagnostics.Trace.TraceError(ex.ToString());mensaje.Text=HttpUtility.HtmlEncode(ex is ArgumentException?ex.Message:ex is MySqlException && ((MySqlException)ex).Number==1062?"El SKU o la referencia ya existe.":"No se pudo completar la operación. Revisa los datos y la conexión a MySQL.");mensaje.CssClass="alert alert-danger d-block";}
+        void RecargarLotesMovimientos()
+        {
+            if(!campos.ContainsKey("Lote")) return;
+            var ddlLote = (DropDownList)campos["Lote"];
+            string previo = ddlLote.SelectedValue;
+            ddlLote.Items.Clear();
+            var dtLotes = InventarioDatos.Tabla("SELECT l.IdLote Id, COALESCE(l.IdBodega, 0) IdBodega, CONCAT(l.NumeroLote,' · ',v.Sku,' · ',COALESCE(b.Nombre,'Sin bodega'),' · saldo ',COALESCE(l.CantidadDisponible,0)) Nombre FROM lote l JOIN varianteproducto v ON v.IdVariante=l.IdVariante LEFT JOIN bodega b ON b.IdBodega=l.IdBodega ORDER BY l.IdLote DESC");
+            foreach(DataRow filaLote in dtLotes.Rows)
+            {
+                var itemLote = new ListItem(Convert.ToString(filaLote["Nombre"]), Convert.ToString(filaLote["Id"]));
+                itemLote.Attributes["data-bodega"] = Convert.ToString(filaLote["IdBodega"]);
+                ddlLote.Items.Add(itemLote);
+            }
+            if(!string.IsNullOrEmpty(previo) && ddlLote.Items.FindByValue(previo) != null)
+                ddlLote.SelectedValue = previo;
+        }
+        void TablaMovimientos_RowDataBound(object sender, GridViewRowEventArgs e)
+        {
+            if(e.Row.RowType != DataControlRowType.DataRow) return;
+            var drv = e.Row.DataItem as DataRowView;
+            if(drv == null) return;
+            int idMov = drv.Row.Table.Columns.Contains("IdMovimiento") ? Convert.ToInt32(drv["IdMovimiento"]) : 0;
+            if(ultimoIdMovimiento > 0 && idMov == ultimoIdMovimiento)
+            {
+                e.Row.CssClass = "fila-movimiento-nuevo";
+                e.Row.Cells[0].Text = "#" + idMov + " <span class='badge-mov-nuevo'>Nuevo</span>";
+            }
+            else if(idMov > 0)
+            {
+                e.Row.Cells[0].Text = "#" + idMov;
+            }
+            if(e.Row.Cells.Count > 6)
+            {
+                string tipo = HttpUtility.HtmlDecode(e.Row.Cells[6].Text).Trim();
+                string cls = "badge-mov-entrada";
+                string etiqueta = tipo;
+                if(tipo == "Salida") cls = "badge-mov-salida";
+                else if(tipo == "Ajuste positivo") cls = "badge-mov-ajuste-pos";
+                else if(tipo == "Ajuste negativo") { cls = "badge-mov-ajuste-neg"; etiqueta = "Ajuste negativo (Merma)"; }
+                e.Row.Cells[6].Text = "<span class='badge-mov " + cls + "'>" + HttpUtility.HtmlEncode(etiqueta) + "</span>";
+            }
+        }
+        void LimpiarFiltrosConsulta(object sender, EventArgs e)
+        {
+            if(campos.ContainsKey("Buscar")) ((TextBox)campos["Buscar"]).Text = "";
+            if(campos.ContainsKey("Bodega")) ((DropDownList)campos["Bodega"]).SelectedIndex = 0;
+            if(campos.ContainsKey("Estado")) ((DropDownList)campos["Estado"]).SelectedIndex = 0;
+            if(campos.ContainsKey("Tipo")) ((DropDownList)campos["Tipo"]).SelectedIndex = 0;
+            if(campos.ContainsKey("Desde")) ((TextBox)campos["Desde"]).Text = "";
+            if(campos.ContainsKey("Hasta")) ((TextBox)campos["Hasta"]).Text = "";
+        }
+        void TablaAlertas_RowDataBound(object sender, GridViewRowEventArgs e)
+        {
+            if(e.Row.RowType != DataControlRowType.DataRow || e.Row.Cells.Count < 10) return;
+            string est = HttpUtility.HtmlDecode(e.Row.Cells[9].Text).Trim();
+            string cls = "badge-alerta-bajo";
+            if(est == "Sin stock") cls = "badge-alerta-sin";
+            else if(est == "Próximo a vencer") cls = "badge-alerta-vencer";
+            else if(est == "Vencido") cls = "badge-alerta-vencido";
+            e.Row.Cells[9].Text = "<span class='badge-mov " + cls + "'>" + HttpUtility.HtmlEncode(est) + "</span>";
+        }
+        void MostrarError(Exception ex, bool enModal = false)
+        {
+            System.Diagnostics.Trace.TraceError(ex.ToString());
+            string texto = HttpUtility.HtmlEncode(ex is ArgumentException?ex.Message:ex is MySqlException && ((MySqlException)ex).Number==1062?"El SKU o la referencia ya existe.":"No se pudo completar la operación. Revisa los datos y la conexión a MySQL.");
+            var destino = (enModal && mensajeModal != null) ? mensajeModal : mensaje;
+            destino.Text = texto;
+            destino.CssClass = "alert alert-danger d-block";
+        }
         protected override void OnPreRender(EventArgs e)
         {try{PrepararConsulta();tabla.DataSource=InventarioDatos.Tabla(consulta,filtros??new object[0]);tabla.DataBind();}catch(Exception ex){MostrarError(ex);}base.OnPreRender(e);}
         void PrepararConsulta()
@@ -201,7 +335,7 @@ namespace trabajo_ing_software
             else if(modulo=="lotes")consulta="SELECT l.IdLote Id,v.Sku,l.NumeroLote,b.Nombre Bodega,l.FechaIngreso,l.FechaVencimiento,l.CantidadInicial,l.CantidadDisponible,l.Estado FROM lote l JOIN varianteproducto v ON v.IdVariante=l.IdVariante LEFT JOIN bodega b ON b.IdBodega=l.IdBodega ORDER BY l.FechaVencimiento";
             else if(modulo=="historial" || modulo=="movimientos")
             {
-                consulta="SELECT m.IdMovimiento,m.FechaMovimiento,p.Nombre Producto,v.Sku,l.NumeroLote,b.Nombre Bodega,t.Nombre Tipo,m.Cantidad,m.StockAnterior,m.StockPosterior,m.Referencia,m.Observacion Motivo,m.IdUsuario Responsable FROM movimientoinventario m JOIN lote l ON l.IdLote=m.IdLote JOIN varianteproducto v ON v.IdVariante=l.IdVariante JOIN producto p ON p.IdProducto=v.IdProducto JOIN tipomovimiento t ON t.IdTipoMovimiento=m.IdTipoMovimiento LEFT JOIN bodega b ON b.IdBodega=m.IdBodega";
+                consulta="SELECT m.IdMovimiento,m.FechaMovimiento,p.Nombre Producto,v.Sku,l.NumeroLote,b.Nombre Bodega,t.Nombre Tipo,m.Cantidad,m.StockAnterior,m.StockPosterior,m.Referencia,m.Observacion Motivo,COALESCE(u.Nombre,CONCAT('Usuario #',m.IdUsuario)) Responsable FROM movimientoinventario m JOIN lote l ON l.IdLote=m.IdLote JOIN varianteproducto v ON v.IdVariante=l.IdVariante JOIN producto p ON p.IdProducto=v.IdProducto JOIN tipomovimiento t ON t.IdTipoMovimiento=m.IdTipoMovimiento LEFT JOIN bodega b ON b.IdBodega=m.IdBodega LEFT JOIN usuario u ON u.IdUsuario=m.IdUsuario";
                 if(modulo=="historial")
                 {
                     DateTime? desde=V("Desde")==""?(DateTime?)null:Fecha("Desde");DateTime? hasta=V("Hasta")==""?(DateTime?)null:Fecha("Hasta");if(desde>hasta)throw new ArgumentException("El rango de fechas no es válido.");
@@ -213,7 +347,7 @@ namespace trabajo_ing_software
             else
             {
                 // Incluye variantes activas sin fila de inventario y todas las bodegas activas.
-                consulta=@"SELECT * FROM (SELECT p.Nombre Producto,v.Sku,b.Nombre Bodega,COALESCE(i.StockActual,0) StockActual,COALESCE(i.StockReservado,0) Reservado,COALESCE(i.StockActual,0)-COALESCE(i.StockReservado,0) Disponible,COALESCE(p.StockMinimo,0) StockMinimo,NULL NumeroLote,NULL FechaVencimiento,CASE WHEN COALESCE(i.StockActual,0)<=0 THEN 'Sin stock' WHEN i.StockActual<=COALESCE(p.StockMinimo,0) THEN 'Stock bajo' ELSE 'Disponible' END Estado,b.IdBodega FROM varianteproducto v JOIN producto p ON p.IdProducto=v.IdProducto CROSS JOIN bodega b LEFT JOIN inventario i ON i.IdVariante=v.IdVariante AND i.IdBodega=b.IdBodega WHERE p.Activo=1 AND v.Activo=1 AND b.Activo=1 UNION ALL SELECT p.Nombre,v.Sku,b.Nombre,l.CantidadDisponible,0,l.CantidadDisponible,p.StockMinimo,l.NumeroLote,l.FechaVencimiento,CASE WHEN l.FechaVencimiento<CURDATE() OR l.Estado='Vencido' THEN 'Vencido' ELSE 'Próximo a vencer' END,b.IdBodega FROM lote l JOIN varianteproducto v ON v.IdVariante=l.IdVariante JOIN producto p ON p.IdProducto=v.IdProducto JOIN bodega b ON b.IdBodega=l.IdBodega WHERE l.CantidadDisponible>0 AND (l.FechaVencimiento<=DATE_ADD(CURDATE(),INTERVAL 30 DAY) OR l.Estado='Vencido') AND p.Activo=1 AND v.Activo=1 AND b.Activo=1) r WHERE (Producto LIKE @p0 OR Sku LIKE @p0 OR NumeroLote LIKE @p0) AND (@p1=0 OR IdBodega=@p1) AND (@p2='Todos' OR Estado=@p2)";
+                consulta=@"SELECT Producto,Sku,Bodega,StockActual,Reservado,Disponible,StockMinimo,COALESCE(NumeroLote,'—') AS NumeroLote,COALESCE(DATE_FORMAT(FechaVencimiento,'%d/%m/%Y'),'—') AS FechaVencimiento,Estado FROM (SELECT p.Nombre Producto,v.Sku,b.Nombre Bodega,COALESCE(i.StockActual,0) StockActual,COALESCE(i.StockReservado,0) Reservado,COALESCE(i.StockActual,0)-COALESCE(i.StockReservado,0) Disponible,COALESCE(p.StockMinimo,0) StockMinimo,NULL NumeroLote,NULL FechaVencimiento,CASE WHEN COALESCE(i.StockActual,0)<=0 THEN 'Sin stock' WHEN i.StockActual<=COALESCE(p.StockMinimo,0) THEN 'Stock bajo' ELSE 'Disponible' END Estado,b.IdBodega FROM varianteproducto v JOIN producto p ON p.IdProducto=v.IdProducto CROSS JOIN bodega b LEFT JOIN inventario i ON i.IdVariante=v.IdVariante AND i.IdBodega=b.IdBodega WHERE p.Activo=1 AND v.Activo=1 AND b.Activo=1 UNION ALL SELECT p.Nombre,v.Sku,b.Nombre,l.CantidadDisponible,0,l.CantidadDisponible,p.StockMinimo,l.NumeroLote,l.FechaVencimiento,CASE WHEN l.FechaVencimiento<CURDATE() OR l.Estado='Vencido' THEN 'Vencido' ELSE 'Próximo a vencer' END,b.IdBodega FROM lote l JOIN varianteproducto v ON v.IdVariante=l.IdVariante JOIN producto p ON p.IdProducto=v.IdProducto JOIN bodega b ON b.IdBodega=l.IdBodega WHERE l.CantidadDisponible>0 AND (l.FechaVencimiento<=DATE_ADD(CURDATE(),INTERVAL 30 DAY) OR l.Estado='Vencido') AND p.Activo=1 AND v.Activo=1 AND b.Activo=1) r WHERE (Producto LIKE @p0 OR Sku LIKE @p0 OR COALESCE(NumeroLote,'') LIKE @p0) AND (@p1=0 OR IdBodega=@p1) AND (@p2='Todos' OR Estado=@p2)";
                 if(modulo=="alertas")consulta+=" AND Estado<>'Disponible'";
                 consulta+=" ORDER BY Producto,Sku,Bodega";filtros=new object[]{"%"+V("Buscar")+"%",N("Bodega"),V("Estado")};
             }

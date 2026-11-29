@@ -35,13 +35,22 @@
 
 .inicio-indicador {
     display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 16px 16px;
-    min-height: 110px;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 20px;
+    min-height: 112px;
     height: 100%;
     border-radius: 18px;
-    box-shadow: 0 4px 18px rgba(122, 94, 71, 0.05);
+    border: 1px solid #EAE3DA;
+    background: var(--color-blanco);
+    box-shadow: 0 3px 14px rgba(122, 94, 71, 0.045);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.inicio-indicador:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(122, 94, 71, 0.09);
+    border-color: #D6C7B6;
 }
 
 .inicio-indicador-cuerpo {
@@ -52,35 +61,66 @@
 .inicio-icono {
     display: grid;
     place-items: center;
-    flex: 0 0 44px;
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
     background: #F4EFEA;
     color: var(--color-acento);
     font-size: 20px;
     font-weight: 700;
 }
 
-.inicio-icono-alerta { background: #F9EDD7; color: #885C25; }
-.inicio-indicador-titulo { display: block; font-size: 13px; font-weight: 600; color: #514435; }
-.inicio-detalle { display: block; line-height: 1.35; margin-top: 2px; }
-.inicio-indicador .inicio-icono { flex-basis: 42px; width: 42px; height: 42px; }
-.inicio-icono svg { width: 20px; height: 20px; }
+.inicio-indicador .inicio-icono { flex-basis: 48px; width: 48px; height: 48px; }
+.inicio-icono svg { width: 22px; height: 22px; }
+
+.inicio-icono-compras { background: #F4EFEB; color: #7A5E47; }
+.inicio-icono-ventas { background: #E8F8F0; color: #1E8449; }
+.inicio-icono-inventario { background: #EBF5FB; color: #2471A3; }
+.inicio-icono-contabilidad { background: #F4ECF7; color: #6C3483; }
+.inicio-icono-alerta { background: #FEF5E7; color: #B7791F; }
+.inicio-icono-bodegas { background: #E8F6F3; color: #148F77; }
+.inicio-icono-lotes { background: #F5EFEA; color: #7A5E47; }
+
+.inicio-indicador-titulo {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.65px;
+    text-transform: uppercase;
+    color: #7A6F64;
+    line-height: 1.25;
+}
+
+.inicio-detalle {
+    display: block;
+    line-height: 1.35;
+    margin-top: 2px;
+    font-size: 11.5px;
+    color: #7D7368;
+}
 
 .inicio-valor {
     display: block;
-    margin: 4px 0;
-    color: #29231e;
+    margin: 4px 0 2px;
+    color: #29231E;
     font-family: 'Playfair Display', Georgia, serif;
-    font-size: clamp(1.18rem, 1.55vw, 1.65rem);
+    font-size: clamp(1.32rem, 1.75vw, 1.75rem);
     font-variant-numeric: tabular-nums;
     font-weight: 700;
     line-height: 1.15;
     overflow-wrap: anywhere;
 }
 
-.inicio-detalle, .inicio-seccion-header p, .inicio-modulo p, .inicio-estado p {
+.inicio-kpi-compras .inicio-valor { color: #6E523C; }
+.inicio-kpi-ventas .inicio-valor { color: #1E8449; }
+.inicio-kpi-inventario .inicio-valor { color: #2471A3; }
+.inicio-kpi-contabilidad .inicio-valor { color: #5B2C6F; }
+.inicio-kpi-alerta .inicio-valor { color: #B7791F; }
+.inicio-kpi-bodegas .inicio-valor { color: #148F77; }
+.inicio-kpi-lotes .inicio-valor { color: #6E523C; }
+
+.inicio-seccion-header p, .inicio-modulo p, .inicio-estado p {
     color: #6c6258;
     font-size: 12.5px;
 }

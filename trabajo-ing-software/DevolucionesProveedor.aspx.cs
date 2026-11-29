@@ -227,11 +227,13 @@ namespace trabajo_ing_software
             if (!PuedeEditar) return;
             pnlFormulario.Visible = !pnlFormulario.Visible;
             lblMensaje.Visible = false;
+            pnlMensajeModal.Visible = false;
         }
 
         protected void btnCancelarForm_Click(object sender, EventArgs e)
         {
             pnlFormulario.Visible = false;
+            pnlMensajeModal.Visible = false;
         }
 
         protected void btnGuardar_Click(object sender, EventArgs e)
@@ -474,6 +476,14 @@ namespace trabajo_ing_software
 
         private void MostrarMensaje(string msg, bool exito)
         {
+            if (!exito && pnlFormulario.Visible)
+            {
+                lblMensaje.Visible = false;
+                pnlMensajeModal.Visible = true;
+                lblMensajeModal.Text = msg;
+                return;
+            }
+            pnlMensajeModal.Visible = false;
             lblMensaje.Text = msg;
             lblMensaje.Visible = true;
             lblMensaje.Style["background-color"] = exito ? "#E8F8F0" : "#FDEDEC";

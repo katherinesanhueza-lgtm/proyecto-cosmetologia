@@ -46,6 +46,8 @@ namespace trabajo_ing_software
                     && ddlOrdenCompra.Items.FindByValue(orden.ToString()) != null)
                 {
                     ddlOrdenCompra.SelectedValue = orden.ToString();
+                    txtGuiaDespacho.Text = GenerarSiguienteGuiaDespacho();
+                    pnlMensajeModal.Visible = false;
                     pnlFormularioRec.Visible = true;
                     CargarDetalleOrdenParaRecepcion(orden);
                 }
@@ -168,7 +170,7 @@ namespace trabajo_ing_software
                                          IFNULL(doc.CantidadRecibida, 0) AS CantidadRecibida,
                                          (doc.CantidadPedida - IFNULL(doc.CantidadRecibida, 0)) AS CantidadPendiente,
                                          doc.CostoUnitario,
-                                         CONCAT('LOT-', v.Sku, '-', YEAR(NOW())) AS SugerenciaLote,
+                                         CONCAT('LOT-', v.Sku, '-', DATE_FORMAT(NOW(), '%y%m%d')) AS SugerenciaLote,
                                          DATE_FORMAT(DATE_ADD(NOW(), INTERVAL 2 YEAR), '%Y-%m-%d') AS SugerenciaVencimiento
                                   FROM DetalleOrdenCompra doc
                                   INNER JOIN VarianteProducto v ON doc.IdVariante = v.IdVariante
@@ -184,10 +186,37 @@ namespace trabajo_ing_software
                     {
                         DataTable dt = new DataTable();
                         da.Fill(dt);
+
+                        // Garantizar que el N° de lote sugerido no colisione con un lote ya existente para la misma variante
+                        con.Open();
+                        foreach (DataRow fila in dt.Rows)
+                        {
+                            int idVar = Convert.ToInt32(fila["IdVariante"]);
+                            string baseLote = Convert.ToString(fila["SugerenciaLote"]);
+                            string candidato = baseLote;
+                            int sufijo = 1;
+                            while (ExisteLoteParaVariante(con, idVar, candidato))
+                            {
+                                sufijo++;
+                                candidato = baseLote + "-" + sufijo;
+                            }
+                            fila["SugerenciaLote"] = candidato;
+                        }
+
                         gvItemsRecepcion.DataSource = dt;
                         gvItemsRecepcion.DataBind();
                     }
                 }
+            }
+        }
+
+        private bool ExisteLoteParaVariante(MySqlConnection con, int idVariante, string numeroLote)
+        {
+            using (var cmd = new MySqlCommand("SELECT 1 FROM lote WHERE IdVariante=@v AND NumeroLote=@n LIMIT 1", con))
+            {
+                cmd.Parameters.AddWithValue("@v", idVariante);
+                cmd.Parameters.AddWithValue("@n", numeroLote);
+                return cmd.ExecuteScalar() != null;
             }
         }
         #endregion
@@ -315,7 +344,8 @@ namespace trabajo_ing_software
                             HiddenField hfVariante = (HiddenField)row.FindControl("hfIdVariante");
                             HiddenField hfCosto = (HiddenField)row.FindControl("hfCostoUnitario");
 
-                            int cant = Convert.ToInt32(txtCant.Text);
+                            int cant = 0;
+                            int.TryParse(txtCant.Text, out cant);
                             if (cant > 0)
                             {
                                 int idDetalleOC = Convert.ToInt32(hfDetalleOC.Value);
@@ -418,6 +448,18 @@ namespace trabajo_ing_software
                         CargarRecepciones();
                         CalcularKPIs();
                     }
+                    catch (MySqlException ex)
+                    {
+                        trans.Rollback();
+                        string detalle;
+                        if (ex.Number == 1062)
+                            detalle = "El número de lote ingresado ya existe para ese producto en el inventario. Cambia el N° de lote (por ejemplo agregando -2 o -B) e inténtalo nuevamente.";
+                        else if (ex.Number == 1644)
+                            detalle = Server.HtmlEncode(ex.Message);
+                        else
+                            detalle = ConexionErp.MensajeError(ex);
+                        MostrarMensaje("Error al procesar el ingreso de mercadería: " + detalle, false);
+                    }
                     catch (Exception ex)
                     {
                         trans.Rollback();
@@ -444,11 +486,18 @@ namespace trabajo_ing_software
             string idLab = ddlFiltroLaboratorio.SelectedValue;
 
             string query = @"SELECT r.IdRecepcion, oc.NumeroOC, l.RazonSocial, l.Rut, r.GuiaDespacho, r.FechaRecepcion, r.Estado,
-                                    IFNULL((SELECT SUM(dr.Cantidad) FROM DetalleRecepcion dr WHERE dr.IdRecepcion = r.IdRecepcion), 0) AS TotalUnidades,
-                                    IFNULL((SELECT SUM(dr.Cantidad * dr.CostoUnitario) FROM DetalleRecepcion dr WHERE dr.IdRecepcion = r.IdRecepcion), 0) AS MontoValorizado
+                                    IFNULL(det.TotalUnidades, 0) AS TotalUnidades,
+                                    IFNULL(det.MontoNeto, 0) AS MontoNeto,
+                                    ROUND(IFNULL(det.MontoNeto, 0) * (1 + COALESCE(oc.Iva / NULLIF(oc.Neto, 0), 0.19)), 0) AS MontoValorizado,
+                                    ROUND(IFNULL(det.MontoNeto, 0) * COALESCE(oc.Iva / NULLIF(oc.Neto, 0), 0.19), 0) AS MontoIva
                              FROM RecepcionCompra r
                              INNER JOIN OrdenCompra oc ON r.IdOC = oc.IdOC
                              INNER JOIN Laboratorio l ON oc.IdLaboratorio = l.IdLaboratorio
+                             LEFT JOIN (
+                                 SELECT IdRecepcion, SUM(Cantidad) AS TotalUnidades, SUM(Cantidad * CostoUnitario) AS MontoNeto
+                                 FROM DetalleRecepcion
+                                 GROUP BY IdRecepcion
+                             ) det ON det.IdRecepcion = r.IdRecepcion
                              WHERE 1=1";
 
             if (!string.IsNullOrEmpty(filtro))
@@ -488,7 +537,16 @@ namespace trabajo_ing_software
                                 COUNT(*) AS TotalRec,
                                 IFNULL((SELECT SUM(Cantidad) FROM DetalleRecepcion), 0) AS Unidades,
                                 IFNULL((SELECT COUNT(*) FROM Lote WHERE Estado = 'Disponible'), 0) AS LotesActivos,
-                                IFNULL((SELECT SUM(Cantidad * CostoUnitario) FROM DetalleRecepcion), 0) AS Valorizado
+                                IFNULL((
+                                    SELECT SUM(ROUND(det.MontoNeto * (1 + COALESCE(oc.Iva / NULLIF(oc.Neto, 0), 0.19)), 0))
+                                    FROM RecepcionCompra r
+                                    INNER JOIN OrdenCompra oc ON r.IdOC = oc.IdOC
+                                    INNER JOIN (
+                                        SELECT IdRecepcion, SUM(Cantidad * CostoUnitario) AS MontoNeto
+                                        FROM DetalleRecepcion
+                                        GROUP BY IdRecepcion
+                                    ) det ON det.IdRecepcion = r.IdRecepcion
+                                ), 0) AS Valorizado
                              FROM RecepcionCompra";
 
             using (MySqlConnection con = ConexionErp.Crear(connectionString))
@@ -521,7 +579,9 @@ namespace trabajo_ing_software
 
         private void CargarModalDetalleRecepcion(int idRec)
         {
-            string queryCab = @"SELECT r.IdRecepcion, oc.NumeroOC, l.RazonSocial, r.GuiaDespacho, r.FechaRecepcion, r.Estado
+            decimal tasaIva = 0.19m;
+            string queryCab = @"SELECT r.IdRecepcion, oc.NumeroOC, l.RazonSocial, r.GuiaDespacho, r.FechaRecepcion, r.Estado,
+                                       COALESCE(oc.Iva / NULLIF(oc.Neto, 0), 0.19) AS TasaIva
                                 FROM RecepcionCompra r
                                 INNER JOIN OrdenCompra oc ON r.IdOC = oc.IdOC
                                 INNER JOIN Laboratorio l ON oc.IdLaboratorio = l.IdLaboratorio
@@ -543,6 +603,8 @@ namespace trabajo_ing_software
                             lblModalGuia.Text = dr["GuiaDespacho"].ToString();
                             lblModalFecha.Text = Convert.ToDateTime(dr["FechaRecepcion"]).ToString("dd/MM/yyyy");
                             lblModalEstado.Text = dr["Estado"].ToString();
+                            if (dr["TasaIva"] != DBNull.Value)
+                                tasaIva = Convert.ToDecimal(dr["TasaIva"]);
                         }
                     }
                 }
@@ -566,6 +628,17 @@ namespace trabajo_ing_software
                         da.Fill(dt);
                         gvModalLotes.DataSource = dt;
                         gvModalLotes.DataBind();
+
+                        decimal neto = 0m;
+                        foreach (DataRow row in dt.Rows)
+                        {
+                            neto += Convert.ToDecimal(row["SubtotalLinea"]);
+                        }
+                        decimal totalConIva = Math.Round(neto * (1m + tasaIva), 0, MidpointRounding.AwayFromZero);
+                        decimal iva = Math.Max(0m, totalConIva - neto);
+                        lblModalNeto.Text = string.Format("{0:C0}", neto);
+                        lblModalIva.Text = string.Format("{0:C0}", iva);
+                        lblModalTotalConIva.Text = string.Format("{0:C0}", totalConIva);
                     }
                 }
             }
@@ -580,11 +653,34 @@ namespace trabajo_ing_software
         #endregion
 
         #region Toolbar y Filtros
+        private string GenerarSiguienteGuiaDespacho()
+        {
+            try
+            {
+                using (MySqlConnection con = ConexionErp.Crear(connectionString))
+                using (MySqlCommand cmd = new MySqlCommand("SELECT IFNULL(MAX(IdRecepcion), 0) + 1 FROM RecepcionCompra", con))
+                {
+                    con.Open();
+                    int siguiente = Convert.ToInt32(cmd.ExecuteScalar());
+                    return string.Format("GD-{0}-{1:D4}", DateTime.Today.Year, siguiente);
+                }
+            }
+            catch
+            {
+                return string.Format("GD-{0}-0001", DateTime.Today.Year);
+            }
+        }
+
         protected void btnToggleForm_Click(object sender, EventArgs e)
         {
             pnlFormularioRec.Visible = !pnlFormularioRec.Visible;
+            pnlMensajeModal.Visible = false;
             if (pnlFormularioRec.Visible)
             {
+                pnlMensaje.Visible = false;
+                txtFechaRecepcion.Text = DateTime.Today.ToString("yyyy-MM-dd");
+                if (string.IsNullOrWhiteSpace(txtGuiaDespacho.Text))
+                    txtGuiaDespacho.Text = GenerarSiguienteGuiaDespacho();
                 CargarOrdenesCompraPendientes();
                 if (string.IsNullOrEmpty(ddlOrdenCompra.SelectedValue))
                 {
@@ -598,6 +694,7 @@ namespace trabajo_ing_software
         protected void btnCerrarForm_Click(object sender, EventArgs e)
         {
             pnlFormularioRec.Visible = false;
+            pnlMensajeModal.Visible = false;
             LimpiarFormulario();
         }
 
@@ -620,6 +717,15 @@ namespace trabajo_ing_software
 
         private void MostrarMensaje(string mensaje, bool esExito)
         {
+            if (!esExito && pnlFormularioRec.Visible)
+            {
+                pnlMensaje.Visible = false;
+                pnlMensajeModal.Visible = true;
+                lblMensajeModal.Text = mensaje;
+                return;
+            }
+
+            pnlMensajeModal.Visible = false;
             pnlMensaje.Visible = true;
             lblMensaje.Text = mensaje;
             if (esExito)

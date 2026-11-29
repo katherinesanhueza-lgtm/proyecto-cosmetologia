@@ -13,6 +13,10 @@ namespace trabajo_ing_software
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            Response.Cache.SetCacheability(System.Web.HttpCacheability.NoCache);
+            Response.Cache.SetNoStore();
+            Response.Cache.SetExpires(DateTime.UtcNow.AddDays(-1));
+
             if (gvHistorialCotizaciones.Columns.Count > 6)
                 gvHistorialCotizaciones.Columns[6].Visible = PuedeGuardarVentas;
 
@@ -117,9 +121,21 @@ namespace trabajo_ing_software
                 catch { }
 
                 string query = @"SELECT c.IdCotizacion, cl.Nombre AS Cliente, c.FechaEmision, 
-                                        c.FechaVencimiento, c.Estado, c.Total 
+                                        c.FechaVencimiento, c.Estado, c.Total,
+                                        CASE WHEN v.IdVenta IS NOT NULL THEN 1 ELSE 0 END AS YaConvertida,
+                                        COALESCE(v.FolioVenta, '') AS FolioVenta
                                  FROM cotizacion c 
                                  INNER JOIN cliente cl ON c.IdCliente = cl.IdCliente 
+                                 LEFT JOIN (
+                                     SELECT IdCotizacion,
+                                            MIN(IdVenta) AS IdVenta,
+                                            MIN(COALESCE(Folio, CONCAT(TipoDocumento, ' #', IdVenta))) AS FolioVenta
+                                     FROM venta
+                                     WHERE IdCotizacion IS NOT NULL
+                                       AND COALESCE(Estado, 'Emitida') <> 'Anulada'
+                                       AND TipoDocumento <> 'Nota de Credito'
+                                     GROUP BY IdCotizacion
+                                 ) v ON v.IdCotizacion = c.IdCotizacion
                                  ORDER BY c.IdCotizacion DESC";
                 using (MySqlCommand cmd = new MySqlCommand(query, con))
                 using (MySqlDataAdapter sda = new MySqlDataAdapter(cmd))

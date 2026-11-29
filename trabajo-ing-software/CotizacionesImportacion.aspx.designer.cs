@@ -400,5 +400,7 @@ namespace trabajo_ing_software
         /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Button btnCerrarModal2;
+        protected global::System.Web.UI.WebControls.Panel pnlMensajeModal;
+        protected global::System.Web.UI.WebControls.Label lblMensajeModal;
     }
 }

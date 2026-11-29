@@ -480,6 +480,10 @@
                     <asp:Button ID="btnCerrarForm" runat="server" Text="&#215;" CssClass="btn btn-outline-secondary btn-sm modal-close-x" OnClick="btnCerrarForm_Click" CausesValidation="false" ToolTip="Cerrar ventana" />
                 </div>
 
+                <asp:Panel ID="pnlMensajeModal" runat="server" Visible="false" CssClass="alert alert-danger" style="margin-bottom: 14px;">
+                    <asp:Label ID="lblMensajeModal" runat="server"></asp:Label>
+                </asp:Panel>
+
                 <!-- 1. CABECERA MAESTRA DE LA ORDEN -->
                 <div class="modal-section-box">
                     <div class="form-section-title">

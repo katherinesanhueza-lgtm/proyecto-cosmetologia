@@ -206,7 +206,7 @@
                     <div class="kpi-valor" style="font-size: 24px; font-weight: 700; color: var(--color-acento); font-family: 'Playfair Display', Georgia, serif;">
                         <asp:Label ID="lblKpiValorizado" runat="server" Text="$0"></asp:Label>
                     </div>
-                    <div style="font-size: 11px; color: var(--color-texto-suave);">Valorizado costo de adquisici&oacute;n</div>
+                    <div style="font-size: 11px; color: var(--color-texto-suave);">Total adquisici&oacute;n con IVA incluido</div>
                 </div>
             </div>
 
@@ -225,6 +225,10 @@
                     </div>
                     <asp:Button ID="btnCerrarForm" runat="server" Text="&#215;" CssClass="btn btn-outline-secondary btn-sm modal-close-x" OnClick="btnCerrarForm_Click" CausesValidation="false" ToolTip="Cerrar ventana" />
                 </div>
+
+                <asp:Panel ID="pnlMensajeModal" runat="server" Visible="false" CssClass="alert alert-danger" style="margin-bottom: 14px;">
+                    <asp:Label ID="lblMensajeModal" runat="server"></asp:Label>
+                </asp:Panel>
 
                 <!-- 1. CABECERA DE LA RECEPCION -->
                 <div class="modal-section-box">
@@ -397,9 +401,12 @@
                             </ItemTemplate>
                         </asp:TemplateField>
 
-                        <asp:TemplateField HeaderText="Total Valorizado ($)">
+                        <asp:TemplateField HeaderText="Total Valorizado (c/ IVA)">
                             <ItemTemplate>
-                                <strong style="font-family: 'Playfair Display', serif; font-size: 14px;"><%# string.Format("{0:C0}", Eval("MontoValorizado")) %></strong>
+                                <strong style="font-family: 'Playfair Display', serif; font-size: 14px; color: var(--color-texto);"><%# string.Format("{0:C0}", Eval("MontoValorizado")) %></strong>
+                                <div class="text-muted" style="font-size: 11px; white-space: nowrap;">
+                                    Neto: <%# string.Format("{0:C0}", Eval("MontoNeto")) %> &middot; IVA: <%# string.Format("{0:C0}", Eval("MontoIva")) %>
+                                </div>
                             </ItemTemplate>
                         </asp:TemplateField>
 
@@ -466,6 +473,23 @@
                             <asp:BoundField DataField="SubtotalLinea" HeaderText="Subtotal" DataFormatString="{0:C0}" HeaderStyle-CssClass="text-nowrap text-end" ItemStyle-CssClass="text-nowrap text-end fw-semibold" />
                         </Columns>
                     </asp:GridView>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; margin-bottom: 14px;">
+                    <div style="min-width: 260px; background: #FAF8F5; border: 1px solid var(--color-borde-suave); border-radius: 12px; padding: 12px 16px; font-size: 13px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 4px; color: var(--color-texto-suave);">
+                            <span>Subtotal Neto:</span>
+                            <strong style="color: var(--color-texto);"><asp:Label ID="lblModalNeto" runat="server" Text="$0"></asp:Label></strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 6px; color: var(--color-texto-suave);">
+                            <span>IVA (19%):</span>
+                            <strong style="color: var(--color-texto);"><asp:Label ID="lblModalIva" runat="server" Text="$0"></asp:Label></strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding-top: 6px; border-top: 1px solid var(--color-borde-suave); font-size: 14.5px; color: var(--color-acento);">
+                            <strong>Total con IVA:</strong>
+                            <strong style="font-family: 'Playfair Display', Georgia, serif;"><asp:Label ID="lblModalTotalConIva" runat="server" Text="$0"></asp:Label></strong>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="modal-footer-dermo">

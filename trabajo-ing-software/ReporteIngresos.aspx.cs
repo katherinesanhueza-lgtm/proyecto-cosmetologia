@@ -79,6 +79,7 @@ namespace trabajo_ing_software
                                     r.FechaRecepcion, v.Sku, p.Nombre AS Producto, v.NombreVariante,
                                     dr.NumeroLote, dr.FechaVencimiento, dr.Cantidad, dr.CostoUnitario,
                                     (dr.Cantidad * dr.CostoUnitario) AS SubtotalLinea,
+                                    ROUND((dr.Cantidad * dr.CostoUnitario) * (1 + COALESCE(oc.Iva / NULLIF(oc.Neto, 0), 0.19)), 0) AS TotalConIva,
                                     IFNULL(lot.Estado, 'Disponible') AS EstadoLote
                              FROM DetalleRecepcion dr
                              INNER JOIN RecepcionCompra r ON dr.IdRecepcion = r.IdRecepcion
@@ -137,7 +138,7 @@ namespace trabajo_ing_software
             {
                 recepcionesUnicas.Add(Convert.ToInt32(row["IdRecepcion"]));
                 totalUnidades += Convert.ToInt32(row["Cantidad"]);
-                totalMonto += Convert.ToDecimal(row["SubtotalLinea"]);
+                totalMonto += Convert.ToDecimal(row["TotalConIva"]);
                 if (row["EstadoLote"].ToString() == "Disponible")
                 {
                     lotesActivos++;

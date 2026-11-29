@@ -114,12 +114,35 @@ namespace trabajo_ing_software
                 case "tesoreria":
                     Titulo.Text = "Cobros a clientes";
                     var pendientes = Lista("Cuenta", "Documento pendiente");
-                    pendientes.DataSource = ContabilidadDatos.Consultar(@"SELECT cc.IdCuenta, CONCAT(v.Folio,' · ',c.Nombre,' · $',cc.MontoPendiente) Documento
-                        FROM cuentascobrar cc JOIN venta v USING(IdVenta) JOIN cliente c USING(IdCliente) WHERE cc.MontoPendiente>0 ORDER BY cc.FechaVence");
-                    pendientes.DataValueField = "IdCuenta";
-                    pendientes.DataTextField = "Documento";
-                    pendientes.DataBind();
+                    if (pendientes.Parent is WebControl contCuenta)
+                        contCuenta.Style["flex"] = "2.4 1 340px";
+                    var dtPendientes = ContabilidadDatos.Consultar(@"SELECT cc.IdCuenta, cc.MontoPendiente,
+                        CONCAT(COALESCE(v.Folio, CONCAT(v.TipoDocumento, ' #', v.IdVenta)), ' · ', c.Nombre, ' · Saldo $', FORMAT(cc.MontoPendiente, 0, 'de_DE')) AS Documento
+                        FROM cuentascobrar cc JOIN venta v USING(IdVenta) JOIN cliente c USING(IdCliente)
+                        WHERE cc.MontoPendiente > 0
+                        ORDER BY cc.IdCuenta DESC");
+                    foreach (DataRow filaPend in dtPendientes.Rows)
+                    {
+                        decimal saldoPend = Convert.ToDecimal(filaPend["MontoPendiente"]);
+                        string montoAttr = (saldoPend == Math.Truncate(saldoPend))
+                            ? saldoPend.ToString("0", CultureInfo.InvariantCulture)
+                            : saldoPend.ToString("0.##", CultureInfo.InvariantCulture);
+                        var itemPend = new ListItem(Convert.ToString(filaPend["Documento"]), Convert.ToString(filaPend["IdCuenta"]));
+                        itemPend.Attributes["data-monto"] = montoAttr;
+                        pendientes.Items.Add(itemPend);
+                    }
+                    if (pendientes.Items.Count == 0)
+                    {
+                        pendientes.Items.Add(new ListItem("-- Sin cuentas pendientes por cobrar --", ""));
+                    }
                     Texto("Importe","Monto a cobrar (CLP)",18);
+                    var txtImporte = (TextBox)campos["Importe"];
+                    txtImporte.Attributes["inputmode"] = "decimal";
+                    txtImporte.Attributes["placeholder"] = "Monto total o abono";
+                    if (!IsPostBack && pendientes.Items.Count > 0 && !string.IsNullOrEmpty(pendientes.Items[0].Attributes["data-monto"]))
+                    {
+                        txtImporte.Text = pendientes.Items[0].Attributes["data-monto"];
+                    }
                     Texto("Fecha","Fecha del cobro",10,TextBoxMode.Date);
                     ((TextBox)campos["Fecha"]).Text = DateTime.Today.ToString("yyyy-MM-dd");
                     var medio = Lista("Medio","Medio de pago");
@@ -128,6 +151,10 @@ namespace trabajo_ing_software
                     Boton("Registrar cobro", RegistrarCobro);
                     Boton("Exportar PDF", () => Exportar(true), false);
                     Boton("Exportar Excel", () => Exportar(false), false);
+                    if (!IsPostBack && Request.QueryString["ok"] == "1")
+                    {
+                        Mostrar("Cobro registrado y contabilizado correctamente.", true);
+                    }
                     break;
                 case "iva":
                     Titulo.Text = "Declaración de IVA";
@@ -352,7 +379,7 @@ namespace trabajo_ing_software
                 cmd.ExecuteNonQuery();
                 tx.Commit();
             }
-            Response.Redirect("Contabilidad.aspx?vista=tesoreria");
+            Response.Redirect("Contabilidad.aspx?vista=tesoreria&ok=1");
         }
 
         private void CerrarPeriodo()
@@ -555,7 +582,12 @@ namespace trabajo_ing_software
                         WHERE (@Periodo IS NULL OR a.IdPeriodo=@Periodo)" + filtro + " GROUP BY c.Codigo,c.Nombre,c.Tipo ORDER BY c.Codigo",
                         new MySqlParameter("@Periodo", MySqlDbType.Int32) { Value = (object)periodo ?? DBNull.Value });
                 case "tesoreria":
-                    return ContabilidadDatos.Consultar(@"SELECT co.Fecha,v.Folio,c.Nombre Cliente,co.Medio,co.Monto,co.IdAsiento Asiento
+                    return ContabilidadDatos.Consultar(@"SELECT DATE_FORMAT(co.Fecha,'%d/%m/%Y') AS Fecha,
+                        COALESCE(v.Folio, CONCAT(v.TipoDocumento, ' #', v.IdVenta)) AS Folio,
+                        c.Nombre AS Cliente,
+                        co.Medio,
+                        CONCAT('$', FORMAT(co.Monto, 0, 'de_DE')) AS Monto,
+                        CONCAT('#', co.IdAsiento) AS Asiento
                         FROM cobrocliente co JOIN cuentascobrar cc USING(IdCuenta) JOIN venta v USING(IdVenta) JOIN cliente c USING(IdCliente) ORDER BY co.IdCobro DESC");
                 case "iva":
                     return ContabilidadDatos.Consultar(@"SELECT p.Nombre Periodo,p.Estado,
@@ -638,6 +670,7 @@ namespace trabajo_ing_software
         {
             System.Diagnostics.Trace.TraceError(ex.ToString());
             if (ex.Number == 1062) Mostrar("El código de cuenta, reverso u operación ya está registrado.", false);
+            else if (ex.Number == 1644) Mostrar(ex.Message, false);
             else if (ex.Number == 1146 || ex.Number == 1054) Mostrar("Faltan tablas para esta consulta. Instala el esquema del ERP y la migración de Contabilidad.", false);
             else Mostrar("No se pudo consultar o guardar en MySQL. Verifica la conexión y la migración de Contabilidad.", false);
         }

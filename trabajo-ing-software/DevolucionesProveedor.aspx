@@ -173,6 +173,10 @@
                         <asp:LinkButton ID="btnCerrarForm" runat="server" CssClass="btn btn-outline-secondary btn-sm modal-close-x" OnClick="btnCancelarForm_Click" CausesValidation="false" ToolTip="Cerrar ventana">&times;</asp:LinkButton>
                     </div>
 
+                    <asp:Panel ID="pnlMensajeModal" runat="server" Visible="false" CssClass="alert alert-danger" style="margin-bottom: 14px;">
+                        <asp:Label ID="lblMensajeModal" runat="server"></asp:Label>
+                    </asp:Panel>
+
                     <div class="modal-section-box" style="margin-bottom: 12px;">
                         <div class="form-grid-2col" style="margin-bottom: 14px;">
                             <div>

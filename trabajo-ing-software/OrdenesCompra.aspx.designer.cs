@@ -1,4 +1,4 @@
-﻿//------------------------------------------------------------------------------
+//------------------------------------------------------------------------------
 // <generado automáticamente>
 //     Este código fue generado por una herramienta.
 //
@@ -512,5 +512,8 @@ namespace trabajo_ing_software
         protected global::System.Web.UI.WebControls.Label lblIvaPctNota;
         protected global::System.Web.UI.WebControls.Label lblIvaPctCreacion;
         protected global::System.Web.UI.WebControls.Label lblModalIvaPct;
+    
+        protected global::System.Web.UI.WebControls.Panel pnlMensajeModal;
+        protected global::System.Web.UI.WebControls.Label lblMensajeModal;
     }
 }

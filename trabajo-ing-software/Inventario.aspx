@@ -4,6 +4,109 @@
     CodeBehind="Inventario.aspx.cs"
     Inherits="trabajo_ing_software.Inventario" %>
 
+<asp:Content ID="EstilosInv" ContentPlaceHolderID="EstilosPagina" runat="server">
+    <style>
+        .inv-filter-grid-5 {
+            display: grid;
+            grid-template-columns: minmax(210px, 1.4fr) minmax(150px, 1fr) minmax(165px, 1fr) minmax(140px, 0.9fr) auto;
+            gap: 10px 12px;
+            align-items: end;
+            background: #FAF8F5;
+            border: 1px solid #E8E3DA;
+            border-radius: 14px;
+            padding: 14px 16px;
+        }
+        .inv-chips-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 14px 0 14px 0;
+        }
+        .inv-chips-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .inv-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 13px;
+            border-radius: 999px;
+            border: 1px solid #DCD3CA;
+            background: #FFFFFF;
+            color: #4A3E35;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .inv-chip:hover {
+            border-color: #7A5E47;
+            background: #FAF6F1;
+        }
+        .inv-chip.activo {
+            background: #7A5E47;
+            border-color: #7A5E47;
+            color: #FFFFFF;
+        }
+        .inv-chip-count {
+            display: inline-block;
+            padding: 1px 7px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            background: rgba(122, 94, 71, 0.11);
+            color: inherit;
+        }
+        .inv-chip.activo .inv-chip-count {
+            background: rgba(255, 255, 255, 0.22);
+        }
+        .inv-chip-ok .inv-chip-count { background: #E8F8F0; color: #1E8449; }
+        .inv-chip-warn .inv-chip-count { background: #FEF5E7; color: #B7791F; }
+        .inv-chip-danger .inv-chip-count { background: #FDEDEC; color: #C0392B; }
+        .inv-marca-tag {
+            display: inline-block;
+            padding: 1px 8px;
+            border-radius: 999px;
+            background: #F4EFEA;
+            color: #6B523E;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+        .inv-sku-code {
+            font-size: 11px;
+            font-weight: 600;
+            color: #8A7A6B;
+            margin-left: 6px;
+        }
+        .inv-stock-bar {
+            width: 82px;
+            height: 5px;
+            border-radius: 4px;
+            background: #EDE8E1;
+            overflow: hidden;
+            margin: 4px auto 0 auto;
+        }
+        .inv-stock-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+        }
+        .inv-row-warn td { background-color: #FFFDF6 !important; }
+        .inv-row-danger td { background-color: #FFF8F7 !important; }
+        @media (max-width: 1120px) {
+            .inv-filter-grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .inv-filter-grid-5 .inv-filter-actions { grid-column: 1 / -1; }
+        }
+        @media (max-width: 640px) {
+            .inv-filter-grid-5 { grid-template-columns: 1fr; }
+        }
+    </style>
+</asp:Content>
+
 <asp:Content ID="BodyContent"
     ContentPlaceHolderID="MainContent"
     runat="server">
@@ -107,9 +210,9 @@
                     </p>
 
                     <!-- BUSCADOR Y FILTROS -->
-                    <div class="inv-filter-bar mb-4">
+                    <div class="inv-filter-grid-5">
                         <div>
-                            <label for="<%= txtBuscar.ClientID %>" class="form-label">Buscar producto</label>
+                            <label for="<%= txtBuscar.ClientID %>" class="form-label">Buscar producto, SKU o marca</label>
                             <div style="position: relative; display: flex; align-items: center;">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position: absolute; left: 12px; color: #736E67; pointer-events: none;" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                                 <asp:TextBox
@@ -117,27 +220,43 @@
                                     runat="server"
                                     CssClass="form-control"
                                     style="padding-left: 36px;"
-                                    placeholder="Nombre o SKU"
+                                    placeholder="Escribe para filtrar al instante..."
+                                    oninput="filtrarExistenciasEnVivo();"
                                     MaxLength="100">
                                 </asp:TextBox>
                             </div>
                         </div>
 
                         <div>
-                            <label class="form-label">Bodega</label>
+                            <label class="form-label" for="<%= ddlMarca.ClientID %>">Marca</label>
                             <asp:DropDownList
-                                ID="ddlBodega"
+                                ID="ddlMarca"
                                 runat="server"
-                                CssClass="form-select">
+                                CssClass="form-select"
+                                AutoPostBack="true"
+                                OnSelectedIndexChanged="Filtros_Changed">
                             </asp:DropDownList>
                         </div>
 
                         <div>
-                            <label class="form-label">Estado del stock</label>
+                            <label class="form-label" for="<%= ddlBodega.ClientID %>">Bodega</label>
+                            <asp:DropDownList
+                                ID="ddlBodega"
+                                runat="server"
+                                CssClass="form-select"
+                                AutoPostBack="true"
+                                OnSelectedIndexChanged="Filtros_Changed">
+                            </asp:DropDownList>
+                        </div>
+
+                        <div>
+                            <label class="form-label" for="<%= ddlEstado.ClientID %>">Estado</label>
                             <asp:DropDownList
                                 ID="ddlEstado"
                                 runat="server"
-                                CssClass="form-select">
+                                CssClass="form-select"
+                                AutoPostBack="true"
+                                OnSelectedIndexChanged="Filtros_Changed">
                                 <asp:ListItem Value="">Todos</asp:ListItem>
                                 <asp:ListItem Value="Disponible">Disponible</asp:ListItem>
                                 <asp:ListItem Value="Stock bajo">Stock bajo</asp:ListItem>
@@ -155,19 +274,32 @@
                             <asp:Button
                                 ID="btnLimpiar"
                                 runat="server"
-                                Text="Limpiar filtros"
+                                Text="Limpiar"
                                 CssClass="btn btn-outline-secondary"
                                 OnClick="btnLimpiar_Click" />
                         </div>
                     </div>
 
-                    <!-- MENSAJES -->
-                    <asp:Label
-                        ID="lblMensaje"
-                        runat="server"
-                        EnableViewState="false"
-                        role="status">
-                    </asp:Label>
+                    <!-- CHIPS RAPIDOS POR ESTADO + CONTADOR EN VIVO -->
+                    <div class="inv-chips-bar">
+                        <div class="inv-chips-group" role="group" aria-label="Filtro rápido por estado de stock">
+                            <button type="button" class="inv-chip activo" data-estado="" onclick="seleccionarChipEstado(this, '');">
+                                Todos <span class="inv-chip-count"><asp:Literal ID="litCntTodos" runat="server" Text="0" /></span>
+                            </button>
+                            <button type="button" class="inv-chip inv-chip-ok" data-estado="Disponible" onclick="seleccionarChipEstado(this, 'Disponible');">
+                                Disponibles <span class="inv-chip-count"><asp:Literal ID="litCntDisp" runat="server" Text="0" /></span>
+                            </button>
+                            <button type="button" class="inv-chip inv-chip-warn" data-estado="Stock bajo" onclick="seleccionarChipEstado(this, 'Stock bajo');">
+                                Stock bajo <span class="inv-chip-count"><asp:Literal ID="litCntBajo" runat="server" Text="0" /></span>
+                            </button>
+                            <button type="button" class="inv-chip inv-chip-danger" data-estado="Sin stock" onclick="seleccionarChipEstado(this, 'Sin stock');">
+                                Sin stock <span class="inv-chip-count"><asp:Literal ID="litCntSin" runat="server" Text="0" /></span>
+                            </button>
+                        </div>
+                        <div style="font-size: 12.5px; color: #6B5B4E; font-weight: 600;">
+                            <span id="contadorVivoInv"><asp:Label ID="lblMensaje" runat="server" EnableViewState="false" role="status"></asp:Label></span>
+                        </div>
+                    </div>
 
                     <!-- TABLA DE INVENTARIO -->
                     <div class="table-dermo-container" style="box-shadow: none;">
@@ -185,14 +317,31 @@
                                 AutoGenerateColumns="False"
                                 CssClass="table table-hover align-middle"
                                 GridLines="None"
+                                OnRowDataBound="gvInventario_RowDataBound"
                                 EmptyDataText="No se encontraron productos.">
                                 <Columns>
-                                    <asp:BoundField DataField="Producto" HeaderText="Producto" ItemStyle-CssClass="fw-semibold" />
-                                    <asp:BoundField DataField="SKU" HeaderText="SKU" ItemStyle-CssClass="text-nowrap" />
+                                    <asp:TemplateField HeaderText="Producto / Marca">
+                                        <ItemTemplate>
+                                            <div class="fw-semibold" style="color: #24211E; line-height: 1.3;"><%#: Eval("Producto") %></div>
+                                            <div style="margin-top: 3px;">
+                                                <span class="inv-marca-tag"><%#: Eval("Marca") %></span>
+                                                <span class="inv-sku-code"><%#: Eval("SKU") %></span>
+                                            </div>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
                                     <asp:BoundField DataField="Presentacion" HeaderText="Presentaci&oacute;n" HtmlEncode="false" />
                                     <asp:BoundField DataField="Bodega" HeaderText="Bodega" />
-                                    <asp:BoundField DataField="StockActual" HeaderText="Stock actual" HeaderStyle-CssClass="text-center" ItemStyle-CssClass="text-center fw-semibold" />
-                                    <asp:BoundField DataField="StockMinimo" HeaderText="Stock m&iacute;nimo" HtmlEncode="false" HeaderStyle-CssClass="text-center" ItemStyle-CssClass="text-center" />
+                                    <asp:TemplateField HeaderText="Stock / M&iacute;n." HeaderStyle-CssClass="text-center" ItemStyle-CssClass="text-center text-nowrap">
+                                        <ItemTemplate>
+                                            <div>
+                                                <strong style="font-size: 14px; color: #24211E;"><%#: Eval("StockActual") %></strong>
+                                                <span style="font-size: 11px; color: #8A7A6B;"> / m&iacute;n. <%#: Eval("StockMinimo") %></span>
+                                            </div>
+                                            <div class="inv-stock-bar" aria-hidden="true">
+                                                <div class="inv-stock-bar-fill" style='<%# EstiloBarraStock(Eval("StockActual"), Eval("StockMinimo"), Eval("EstadoStock")) %>'></div>
+                                            </div>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
                                     <asp:TemplateField HeaderText="Estado" HeaderStyle-CssClass="text-center" ItemStyle-CssClass="text-center">
                                         <ItemTemplate>
                                             <span class='<%# Convert.ToString(Eval("EstadoStock")) == "Sin stock" ? "dermo-pill-danger" : Convert.ToString(Eval("EstadoStock")) == "Stock bajo" ? "dermo-pill-warn" : "dermo-pill-ok" %>'>
@@ -204,6 +353,52 @@
                             </asp:GridView>
                         </div>
                     </div>
+
+                    <script>
+                        var _invEstadoChip = '';
+                        function normalizarTextoInv(s) {
+                            return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                        }
+                        function seleccionarChipEstado(btn, estado) {
+                            _invEstadoChip = estado || '';
+                            var chips = document.querySelectorAll('.inv-chip');
+                            for (var i = 0; i < chips.length; i++) {
+                                chips[i].classList.remove('activo');
+                            }
+                            if (btn) btn.classList.add('activo');
+                            filtrarExistenciasEnVivo();
+                        }
+                        function filtrarExistenciasEnVivo() {
+                            var inp = document.getElementById('<%= txtBuscar.ClientID %>');
+                            var q = normalizarTextoInv(inp ? inp.value.trim() : '');
+                            var tabla = document.getElementById('<%= gvInventario.ClientID %>');
+                            if (!tabla) return;
+                            var filas = tabla.querySelectorAll('tbody tr, tr');
+                            var total = 0, visibles = 0;
+                            for (var i = 0; i < filas.length; i++) {
+                                var tr = filas[i];
+                                if (tr.querySelector('th')) continue;
+                                var estadoFila = tr.getAttribute('data-estado') || '';
+                                if (!estadoFila) continue;
+                                total++;
+                                var textoFila = normalizarTextoInv(tr.innerText || tr.textContent || '');
+                                var okTexto = !q || textoFila.indexOf(q) >= 0;
+                                var okEstado = !_invEstadoChip || estadoFila === _invEstadoChip;
+                                if (okTexto && okEstado) {
+                                    tr.style.display = '';
+                                    visibles++;
+                                } else {
+                                    tr.style.display = 'none';
+                                }
+                            }
+                            var cont = document.getElementById('contadorVivoInv');
+                            if (cont && total > 0) {
+                                cont.textContent = visibles === total
+                                    ? ('Mostrando ' + total + ' registros')
+                                    : ('Mostrando ' + visibles + ' de ' + total + ' registros');
+                            }
+                        }
+                    </script>
                 </div>
             </section>
         </asp:Panel>

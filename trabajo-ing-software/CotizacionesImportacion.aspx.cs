@@ -97,26 +97,66 @@ namespace trabajo_ing_software
             }
         }
 
-        private void CargarProductos()
+        private void CargarProductos(int? idLaboratorio = null)
         {
             ddlProducto.Items.Clear();
             ddlProducto.Items.Add(new ListItem("-- Seleccionar Producto / Variante --", ""));
-            string sql = @"SELECT v.IdVariante, v.Sku, p.Nombre AS Producto, v.NombreVariante
-                           FROM VarianteProducto v
-                           INNER JOIN Producto p ON v.IdProducto = p.IdProducto
-                           WHERE v.Activo = 1 AND p.Activo = 1
-                           ORDER BY p.Nombre, v.NombreVariante";
+
+            var marcasLab = new System.Collections.Generic.List<string>();
             using (MySqlConnection con = ConexionErp.Crear(connectionString))
-            using (MySqlCommand cmd = new MySqlCommand(sql, con))
             {
                 con.Open();
+                if (idLaboratorio.HasValue && idLaboratorio.Value > 0)
+                {
+                    using (var cmdLab = new MySqlCommand("SELECT IFNULL(Marca, '') FROM Laboratorio WHERE IdLaboratorio = @Id", con))
+                    {
+                        cmdLab.Parameters.AddWithValue("@Id", idLaboratorio.Value);
+                        string rawMarca = Convert.ToString(cmdLab.ExecuteScalar()) ?? "";
+                        foreach (string parte in rawMarca.Split(new[] { '/', ',', ';' }, StringSplitOptions.RemoveEmptyEntries))
+                        {
+                            string t = parte.Trim();
+                            if (!string.IsNullOrEmpty(t)) marcasLab.Add(t);
+                        }
+                    }
+                }
+
+                string sql = @"SELECT v.IdVariante, v.Sku, p.Nombre AS Producto, v.NombreVariante, IFNULL(m.Nombre, '') AS Marca
+                               FROM VarianteProducto v
+                               INNER JOIN Producto p ON v.IdProducto = p.IdProducto
+                               LEFT JOIN Marca m ON p.IdMarca = m.IdMarca
+                               WHERE v.Activo = 1 AND p.Activo = 1
+                               ORDER BY p.Nombre, v.NombreVariante";
+
+                var todos = new System.Collections.Generic.List<ListItem>();
+                var filtrados = new System.Collections.Generic.List<ListItem>();
+
+                using (MySqlCommand cmd = new MySqlCommand(sql, con))
                 using (MySqlDataReader dr = cmd.ExecuteReader())
                 {
                     while (dr.Read())
                     {
-                        ddlProducto.Items.Add(new ListItem($"[{dr["Sku"]}] {dr["Producto"]} - {dr["NombreVariante"]}", dr["IdVariante"].ToString()));
+                        string texto = $"{dr["Producto"]} ({dr["NombreVariante"]}) · {dr["Sku"]}";
+                        var item = new ListItem(texto, dr["IdVariante"].ToString());
+                        todos.Add(item);
+
+                        if (marcasLab.Count > 0)
+                        {
+                            string marcaProd = Convert.ToString(dr["Marca"]).Trim();
+                            foreach (string ml in marcasLab)
+                            {
+                                if (string.Equals(marcaProd, ml, StringComparison.OrdinalIgnoreCase))
+                                {
+                                    filtrados.Add(new ListItem(texto, dr["IdVariante"].ToString()));
+                                    break;
+                                }
+                            }
+                        }
                     }
                 }
+
+                var listaFinal = filtrados.Count > 0 ? filtrados : todos;
+                foreach (var it in listaFinal)
+                    ddlProducto.Items.Add(it);
             }
         }
         #endregion
@@ -127,12 +167,14 @@ namespace trabajo_ing_software
             if (string.IsNullOrEmpty(ddlLaboratorio.SelectedValue))
             {
                 lblInfoLab.Text = "Seleccione un proveedor";
+                CargarProductos(null);
                 return;
             }
+            int idLab = Convert.ToInt32(ddlLaboratorio.SelectedValue);
             using (MySqlConnection con = ConexionErp.Crear(connectionString))
             using (MySqlCommand cmd = new MySqlCommand("SELECT Pais, DiasPago, Contacto FROM Laboratorio WHERE IdLaboratorio = @Id", con))
             {
-                cmd.Parameters.AddWithValue("@Id", Convert.ToInt32(ddlLaboratorio.SelectedValue));
+                cmd.Parameters.AddWithValue("@Id", idLab);
                 con.Open();
                 using (MySqlDataReader dr = cmd.ExecuteReader())
                 {
@@ -145,6 +187,7 @@ namespace trabajo_ing_software
                     }
                 }
             }
+            CargarProductos(idLab);
             ActualizarTipoCambioSegunMoneda(ddlMoneda.SelectedValue);
             RecalcularTotales();
         }
@@ -654,6 +697,14 @@ namespace trabajo_ing_software
 
         private void MostrarMensaje(string msg, bool exito)
         {
+            if (!exito && pnlFormulario.Visible)
+            {
+                lblMensaje.Visible = false;
+                pnlMensajeModal.Visible = true;
+                lblMensajeModal.Text = msg;
+                return;
+            }
+            pnlMensajeModal.Visible = false;
             lblMensaje.Text = msg;
             lblMensaje.Visible = true;
             lblMensaje.Style["background-color"] = exito ? "#E8F8F0" : "#FDEDEC";
@@ -679,13 +730,18 @@ namespace trabajo_ing_software
         {
             pnlFormulario.Visible = !pnlFormulario.Visible;
             lblMensaje.Visible = false;
+            pnlMensajeModal.Visible = false;
             if (pnlFormulario.Visible)
             {
                 ActualizarTipoCambioSegunMoneda(ddlMoneda.SelectedValue, false);
             }
         }
 
-        protected void btnCerrarForm_Click(object sender, EventArgs e) => pnlFormulario.Visible = false;
+        protected void btnCerrarForm_Click(object sender, EventArgs e)
+        {
+            pnlFormulario.Visible = false;
+            pnlMensajeModal.Visible = false;
+        }
         protected void btnCerrarModal_Click(object sender, EventArgs e) => pnlModalDetalle.Visible = false;
         protected void Filtros_Changed(object sender, EventArgs e) => CargarCotizaciones();
 

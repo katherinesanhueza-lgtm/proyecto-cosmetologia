@@ -12,6 +12,10 @@ namespace trabajo_ing_software
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            Response.Cache.SetCacheability(System.Web.HttpCacheability.NoCache);
+            Response.Cache.SetNoStore();
+            Response.Cache.SetExpires(DateTime.UtcNow.AddDays(-1));
+
             ddlVentaOrigen.SelectedIndexChanged += new EventHandler(ddlVentaOrigen_SelectedIndexChanged);
 
             if (!IsPostBack)
@@ -34,11 +38,23 @@ namespace trabajo_ing_software
         {
             using (MySqlConnection con = ConexionErp.Crear(connectionString))
             {
-                string query = @"SELECT IdVenta, 
-                                 CONCAT(TipoDocumento, ' #', COALESCE(Folio, IdVenta), ' · Fecha: ', DATE_FORMAT(Fecha, '%d/%m/%Y'), ' · Total: $', FORMAT(Total, 0)) AS Descripcion
-                                 FROM venta 
-                                 WHERE TipoDocumento <> 'Nota de Credito' 
-                                 ORDER BY IdVenta DESC LIMIT 60";
+                string query = @"SELECT v.IdVenta,
+                                 CONCAT(v.TipoDocumento, ' #', COALESCE(v.Folio, v.IdVenta), ' · Fecha: ', DATE_FORMAT(v.Fecha, '%d/%m/%Y'), ' · Total: $', FORMAT(v.Total, 0, 'de_DE')) AS Descripcion
+                                 FROM venta v
+                                 WHERE v.TipoDocumento IN ('Boleta', 'Factura')
+                                   AND COALESCE(v.Estado, 'Emitida') <> 'Anulada'
+                                   AND EXISTS (
+                                       SELECT 1
+                                       FROM ventadetalle vd
+                                       WHERE vd.IdVenta = v.IdVenta
+                                         AND vd.Cantidad > COALESCE((
+                                             SELECT SUM(dd.Cantidad)
+                                             FROM devolucionlineaventa l
+                                             INNER JOIN ventadetalle dd ON dd.IdVentaDetalle = l.IdDetalleNC
+                                             WHERE l.IdDetalleOriginal = vd.IdVentaDetalle
+                                         ), 0)
+                                   )
+                                 ORDER BY v.IdVenta DESC LIMIT 60";
 
                 using (MySqlCommand cmd = new MySqlCommand(query, con))
                 {
@@ -57,6 +73,7 @@ namespace trabajo_ing_software
 
         protected void ddlVentaOrigen_SelectedIndexChanged(object sender, EventArgs e)
         {
+            lblMensajeDevolucion.Text = "";
             if (ddlVentaOrigen.SelectedValue != "")
             {
                 CargarDetalleVenta(Convert.ToInt32(ddlVentaOrigen.SelectedValue));
@@ -74,7 +91,12 @@ namespace trabajo_ing_software
         {
             using (MySqlConnection con = ConexionErp.Crear(connectionString))
             {
-                string queryCab = @"SELECT c.IdCliente, c.Nombre, v.Total 
+                string queryCab = @"SELECT c.IdCliente, c.Nombre, v.Total,
+                                           (SELECT m.IdBodega
+                                            FROM movimientoinventario m
+                                            INNER JOIN ventadetalle vd ON vd.IdVentaDetalle = m.IdDetalleOrigen
+                                            WHERE vd.IdVenta = v.IdVenta AND m.Origen = 'Salida'
+                                            ORDER BY m.IdMovimiento DESC LIMIT 1) AS IdBodegaSalida
                                     FROM venta v 
                                     INNER JOIN cliente c ON v.IdCliente = c.IdCliente 
                                     WHERE v.IdVenta = @id";
@@ -90,20 +112,29 @@ namespace trabajo_ing_software
                             txtCliente.Text = sdr["Nombre"].ToString();
                             txtTotalVenta.Text = Convert.ToDecimal(sdr["Total"]).ToString("N0");
                             ViewState["IdClienteAfectado"] = sdr["IdCliente"].ToString();
+                            if (sdr["IdBodegaSalida"] != DBNull.Value)
+                            {
+                                string idBodegaSalida = Convert.ToString(sdr["IdBodegaSalida"]);
+                                if (ddlBodegaReingreso.Items.FindByValue(idBodegaSalida) != null)
+                                {
+                                    ddlBodegaReingreso.SelectedValue = idBodegaSalida;
+                                }
+                            }
                         }
                     }
                 }
 
-                // Cargar ítems comprados en esa venta
-                string queryItems = @"SELECT vd.IdVentaDetalle,vd.IdVariante, 
+                // Cargar ítems con saldo disponible por devolver en esa venta
+                string queryItems = @"SELECT vd.IdVentaDetalle, vd.IdVariante, 
                                              CONCAT(p.Nombre, ' · ', v.NombreVariante, ' (SKU: ', v.Sku, ')') AS Producto,
-                                             GREATEST(0,vd.Cantidad-COALESCE((SELECT SUM(dd.Cantidad) FROM devolucionlineaventa l JOIN ventadetalle dd ON dd.IdVentaDetalle=l.IdDetalleNC WHERE l.IdDetalleOriginal=vd.IdVentaDetalle),0)) AS CantidadOriginal, 
+                                             GREATEST(0, vd.Cantidad - COALESCE((SELECT SUM(dd.Cantidad) FROM devolucionlineaventa l JOIN ventadetalle dd ON dd.IdVentaDetalle = l.IdDetalleNC WHERE l.IdDetalleOriginal = vd.IdVentaDetalle), 0)) AS CantidadOriginal, 
                                              vd.PrecioUnitario,
-                                             GREATEST(0,vd.Cantidad-COALESCE((SELECT SUM(dd.Cantidad) FROM devolucionlineaventa l JOIN ventadetalle dd ON dd.IdVentaDetalle=l.IdDetalleNC WHERE l.IdDetalleOriginal=vd.IdVentaDetalle),0)) AS CantidadDevolver
+                                             GREATEST(0, vd.Cantidad - COALESCE((SELECT SUM(dd.Cantidad) FROM devolucionlineaventa l JOIN ventadetalle dd ON dd.IdVentaDetalle = l.IdDetalleNC WHERE l.IdDetalleOriginal = vd.IdVentaDetalle), 0)) AS CantidadDevolver
                                       FROM ventadetalle vd
                                       INNER JOIN varianteproducto v ON vd.IdVariante = v.IdVariante
                                       INNER JOIN producto p ON v.IdProducto = p.IdProducto
-                                      WHERE vd.IdVenta = @id";
+                                      WHERE vd.IdVenta = @id
+                                      HAVING CantidadOriginal > 0";
 
                 using (MySqlCommand cmdItems = new MySqlCommand(queryItems, con))
                 {
@@ -177,11 +208,31 @@ namespace trabajo_ing_software
             foreach (GridViewRow row in gvItemsVenta.Rows)
             {
                 var texto = (TextBox)row.FindControl("txtCantDevolver");
-                if (!int.TryParse(texto.Text,out int cantidad) || cantidad<0) { MostrarMensaje("Revisa las cantidades.",false); return; }
-                if (cantidad>0) articulos.Add(new Newtonsoft.Json.Linq.JObject {
-                    ["detalle"]=Convert.ToInt32(gvItemsVenta.DataKeys[row.RowIndex].Value),["cantidad"]=cantidad });
+                var hfOrig = (HiddenField)row.FindControl("hfCantOriginal");
+                int maxDisp = hfOrig != null && int.TryParse(hfOrig.Value, out int parsedMax) ? parsedMax : 0;
+                if (!int.TryParse(texto.Text, out int cantidad) || cantidad < 0)
+                {
+                    MostrarMensaje("Ingresa una cantidad numérica válida (0 o mayor).", false);
+                    return;
+                }
+                if (cantidad > maxDisp)
+                {
+                    MostrarMensaje($"La cantidad a devolver ({cantidad}) supera el saldo devolvible ({maxDisp}).", false);
+                    return;
+                }
+                if (cantidad > 0) articulos.Add(new Newtonsoft.Json.Linq.JObject {
+                    ["detalle"] = Convert.ToInt32(gvItemsVenta.DataKeys[row.RowIndex].Value), ["cantidad"] = cantidad });
             }
-            if (articulos.Count==0 || (reingresarStock && bodegaReingreso<=0)) { MostrarMensaje("Revisa los productos y la bodega de reingreso.",false); return; }
+            if (articulos.Count == 0)
+            {
+                MostrarMensaje("Ingresa una cantidad mayor a 0 en al menos un producto para emitir la nota de crédito.", false);
+                return;
+            }
+            if (reingresarStock && bodegaReingreso <= 0)
+            {
+                MostrarMensaje("Selecciona la bodega de destino para el reingreso al inventario.", false);
+                return;
+            }
             string folio;
             try
             {
@@ -195,7 +246,11 @@ namespace trabajo_ing_software
                     tx.Commit();
                 }
             }
-            catch(MySqlException ex) { MostrarMensaje(ConexionErp.MensajeError(ex),false);return; }
+            catch (MySqlException ex)
+            {
+                MostrarMensaje(ex.Number == 1644 ? ex.Message : ConexionErp.MensajeError(ex), false);
+                return;
+            }
             CargarVentasDisponibles();
             LimpiarPantalla();
             CargarHistorialNotasCredito();
@@ -208,12 +263,13 @@ namespace trabajo_ing_software
             {
                 string query = @"SELECT v.IdVenta AS IdNotaCredito, 
                                         COALESCE(v.Folio, CONCAT('NC-', v.IdVenta)) AS Folio,
-                                        CONCAT('Venta #', v.IdVentaOrigen) AS VentaRef, 
+                                        COALESCE(vo.Folio, CONCAT('Venta #', v.IdVentaOrigen)) AS VentaRef, 
                                         c.Nombre AS Cliente, 
                                         v.Fecha, 
                                         v.Total AS TotalDevuelto 
                                  FROM venta v 
                                  INNER JOIN cliente c ON v.IdCliente = c.IdCliente 
+                                 LEFT JOIN venta vo ON vo.IdVenta = v.IdVentaOrigen
                                  WHERE v.TipoDocumento = 'Nota de Credito'
                                  ORDER BY v.IdVenta DESC";
 

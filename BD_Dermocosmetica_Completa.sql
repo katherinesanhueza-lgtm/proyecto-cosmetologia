@@ -48,7 +48,7 @@ CREATE TABLE `asientocontable` (
   KEY `IdUsuario` (`IdUsuario`),
   CONSTRAINT `asientocontable_ibfk_1` FOREIGN KEY (`IdPeriodo`) REFERENCES `periodocontable` (`IdPeriodo`),
   CONSTRAINT `asientocontable_ibfk_2` FOREIGN KEY (`IdUsuario`) REFERENCES `usuario` (`IdUsuario`)
-) ENGINE=InnoDB AUTO_INCREMENT=28 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=42 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -69,7 +69,20 @@ INSERT INTO `asientocontable` VALUES
 (24,1,'2026-11-25','Costo de venta BOL-001004',1,NULL,'2026-11-25 22:21:38','CostoVenta',18),
 (25,1,'2026-11-25','Cobro de venta #5',1,NULL,'2026-11-25 22:35:06','Cobro',2),
 (26,1,'2026-11-25','Venta FAC-001008',1,NULL,'2026-11-25 22:48:09','Venta',19),
-(27,1,'2026-11-25','Costo de venta FAC-001008',1,NULL,'2026-11-25 22:48:09','CostoVenta',19);
+(27,1,'2026-11-25','Costo de venta FAC-001008',1,NULL,'2026-11-25 22:48:09','CostoVenta',19),
+(28,1,'2026-11-26','Venta BOL-001005',1,NULL,'2026-11-26 11:35:23','Venta',20),
+(29,1,'2026-11-26','Costo de venta BOL-001005',1,NULL,'2026-11-26 11:35:23','CostoVenta',20),
+(30,1,'2026-11-26','Venta BOL-001006',1,NULL,'2026-11-26 11:38:02','Venta',21),
+(31,1,'2026-11-26','Costo de venta BOL-001006',1,NULL,'2026-11-26 11:38:02','CostoVenta',21),
+(32,1,'2026-11-26','Venta BOL-001007',1,NULL,'2026-11-26 11:38:34','Venta',22),
+(33,1,'2026-11-26','Costo de venta BOL-001007',1,NULL,'2026-11-26 11:38:34','CostoVenta',22),
+(34,1,'2026-11-26','Cobro de venta #22',1,NULL,'2026-11-26 11:40:07','Cobro',3),
+(35,1,'2026-11-26','Venta BOL-001008',1,NULL,'2026-11-26 11:57:22','Venta',23),
+(36,1,'2026-11-26','Costo de venta BOL-001008',1,NULL,'2026-11-26 11:57:22','CostoVenta',23),
+(38,1,'2026-11-26','Compra Recepción REC-0017 · OC-2026-0009 (La Roche-Posay Chile)',1,NULL,'2026-11-26 13:36:10','Compra',17),
+(39,1,'2026-11-26','Compra Recepción REC-0018 · OC-2026-0010 (Laboratorio DermoPrueba SpA)',1,NULL,'2026-11-26 13:39:36','Compra',18),
+(40,1,'2026-11-26','Compra Recepción REC-0019 · OC-2026-0011 (L\'Oréal Chile S.A.)',1,NULL,'2026-11-26 14:01:12','Compra',19),
+(41,1,'2026-11-26','Compra Recepción REC-0020 · OC-2026-0012 (ISDIN Chile S.A.)',1,NULL,'2026-11-26 14:21:35','Compra',20);
 /*!40000 ALTER TABLE `asientocontable` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
@@ -136,7 +149,7 @@ CREATE TABLE `auditoriaerp` (
   PRIMARY KEY (`IdEvento`),
   KEY `ix_auditoria_fecha` (`Fecha`),
   KEY `ix_auditoria_usuario` (`IdUsuario`)
-) ENGINE=InnoDB AUTO_INCREMENT=166 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=227 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -268,7 +281,57 @@ INSERT INTO `auditoriaerp` VALUES
 (162,'2026-11-25 22:48:09.450885',1,'Ventas','venta','INSERT',19),
 (163,'2026-11-25 22:48:09.453836',1,'Contabilidad','cuentascobrar','INSERT',9),
 (164,'2026-11-25 22:48:09.455474',1,'Contabilidad','asientocontable','INSERT',26),
-(165,'2026-11-25 22:48:09.456203',1,'Contabilidad','asientocontable','INSERT',27);
+(165,'2026-11-25 22:48:09.456203',1,'Contabilidad','asientocontable','INSERT',27),
+(166,'2026-11-26 11:32:48.254450',1,'Seguridad','usuario','UPDATE',6),
+(167,'2026-11-26 11:32:56.437983',1,'Seguridad','usuario','UPDATE',6),
+(168,'2026-11-26 11:35:23.462356',1,'Ventas','venta','INSERT',20),
+(169,'2026-11-26 11:35:23.623441',1,'Contabilidad','cuentascobrar','INSERT',10),
+(170,'2026-11-26 11:35:23.639948',1,'Contabilidad','asientocontable','INSERT',28),
+(171,'2026-11-26 11:35:23.641743',1,'Contabilidad','asientocontable','INSERT',29),
+(172,'2026-11-26 11:38:02.086583',1,'Ventas','venta','INSERT',21),
+(173,'2026-11-26 11:38:02.091446',1,'Contabilidad','cuentascobrar','INSERT',11),
+(174,'2026-11-26 11:38:02.093334',1,'Contabilidad','asientocontable','INSERT',30),
+(175,'2026-11-26 11:38:02.095313',1,'Contabilidad','asientocontable','INSERT',31),
+(176,'2026-11-26 11:38:34.200693',1,'Ventas','venta','INSERT',22),
+(177,'2026-11-26 11:38:34.204262',1,'Contabilidad','cuentascobrar','INSERT',12),
+(178,'2026-11-26 11:38:34.205871',1,'Contabilidad','asientocontable','INSERT',32),
+(179,'2026-11-26 11:38:34.207787',1,'Contabilidad','asientocontable','INSERT',33),
+(180,'2026-11-26 11:40:07.876229',1,'Contabilidad','asientocontable','INSERT',34),
+(181,'2026-11-26 11:40:07.876685',1,'Contabilidad','cobrocliente','INSERT',3),
+(182,'2026-11-26 11:40:07.876893',1,'Contabilidad','asientocontable','UPDATE',34),
+(183,'2026-11-26 11:40:07.877128',1,'Contabilidad','cuentascobrar','UPDATE',12),
+(184,'2026-11-26 11:57:22.571790',1,'Ventas','venta','INSERT',23),
+(185,'2026-11-26 11:57:22.577313',1,'Contabilidad','cuentascobrar','INSERT',13),
+(186,'2026-11-26 11:57:22.579863',1,'Contabilidad','asientocontable','INSERT',35),
+(187,'2026-11-26 11:57:22.581942',1,'Contabilidad','asientocontable','INSERT',36),
+(188,'2026-11-26 13:00:36.396311',1,'Compras','ordencompra','INSERT',7),
+(189,'2026-11-26 13:01:03.467706',1,'Compras','ordencompra','UPDATE',7),
+(190,'2026-11-26 13:02:42.967211',1,'Compras','ordencompra','INSERT',8),
+(191,'2026-11-26 13:07:10.614622',1,'Compras','ordencompra','INSERT',9),
+(203,'2026-11-26 13:36:10.085525',1,'Compras','recepcioncompra','INSERT',17),
+(204,'2026-11-26 13:36:10.089781',1,'Compras','ordencompra','UPDATE',9),
+(205,'2026-11-26 13:36:10.133250',1,'Contabilidad','cuentaporpagar','INSERT',6),
+(206,'2026-11-26 13:36:10.133490',1,'Contabilidad','asientocontable','INSERT',38),
+(207,'2026-11-26 13:39:16.810547',1,'Compras','ordencompra','INSERT',10),
+(208,'2026-11-26 13:39:36.079955',1,'Compras','recepcioncompra','INSERT',18),
+(209,'2026-11-26 13:39:36.082723',1,'Compras','ordencompra','UPDATE',10),
+(210,'2026-11-26 13:39:36.083189',1,'Contabilidad','cuentaporpagar','INSERT',7),
+(211,'2026-11-26 13:39:36.083443',1,'Contabilidad','asientocontable','INSERT',39),
+(212,'2026-11-26 14:00:13.311301',1,'Compras','ordencompra','INSERT',11),
+(213,'2026-11-26 14:01:12.143511',1,'Compras','recepcioncompra','INSERT',19),
+(214,'2026-11-26 14:01:12.148072',1,'Compras','ordencompra','UPDATE',11),
+(215,'2026-11-26 14:01:12.186145',1,'Contabilidad','cuentaporpagar','INSERT',8),
+(216,'2026-11-26 14:01:12.186390',1,'Contabilidad','asientocontable','INSERT',40),
+(217,'2026-11-26 14:01:45.146608',1,'Compras','cotizacionimportacion','INSERT',5),
+(218,'2026-11-26 14:21:04.868514',1,'Compras','cotizacionimportacion','UPDATE',5),
+(219,'2026-11-26 14:21:10.246914',1,'Compras','ordencompra','INSERT',12),
+(220,'2026-11-26 14:21:10.247328',1,'Compras','cotizacionimportacion','UPDATE',5),
+(221,'2026-11-26 14:21:21.738102',1,'Compras','ordencompra','UPDATE',12),
+(222,'2026-11-26 14:21:35.195326',1,'Compras','recepcioncompra','INSERT',20),
+(223,'2026-11-26 14:21:35.197036',1,'Compras','ordencompra','UPDATE',12),
+(224,'2026-11-26 14:21:35.197874',1,'Contabilidad','cuentaporpagar','INSERT',9),
+(225,'2026-11-26 14:21:35.198963',1,'Contabilidad','asientocontable','INSERT',41),
+(226,'2026-11-26 15:11:11.229117',1,'Compras','marca','INSERT',9);
 /*!40000 ALTER TABLE `auditoriaerp` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
@@ -476,7 +539,7 @@ CREATE TABLE `cobrocliente` (
   CONSTRAINT `cobrocliente_ibfk_1` FOREIGN KEY (`IdCuenta`) REFERENCES `cuentascobrar` (`IdCuenta`),
   CONSTRAINT `cobrocliente_ibfk_2` FOREIGN KEY (`IdAsiento`) REFERENCES `asientocontable` (`IdAsiento`),
   CONSTRAINT `cobrocliente_ibfk_3` FOREIGN KEY (`IdUsuario`) REFERENCES `usuario` (`IdUsuario`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -486,7 +549,8 @@ CREATE TABLE `cobrocliente` (
 LOCK TABLES `cobrocliente` WRITE;
 /*!40000 ALTER TABLE `cobrocliente` DISABLE KEYS */;
 INSERT INTO `cobrocliente` VALUES
-(2,3,25,1,'2026-11-25','Transferencia',266890.00,'b96e58a3-f1c4-4749-8320-a4739c7469ba');
+(2,3,25,1,'2026-11-25','Transferencia',266890.00,'b96e58a3-f1c4-4749-8320-a4739c7469ba'),
+(3,12,34,1,'2026-11-26','Transferencia',36990.00,'62201468-4512-44e4-b7af-4b415be8e4e5');
 /*!40000 ALTER TABLE `cobrocliente` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
@@ -550,7 +614,7 @@ CREATE TABLE `configuracionglobal` (
   `FechaModificacion` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`IdConfiguracion`),
   UNIQUE KEY `Clave` (`Clave`)
-) ENGINE=InnoDB AUTO_INCREMENT=29 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=32 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -567,7 +631,7 @@ INSERT INTO `configuracionglobal` VALUES
 (5,'NombreContador','Contador General','Firma oficial Contabilidad y Comprobantes de Pago','2026-11-22 22:19:35'),
 (6,'TipoCambioUSD','1033.12','Tipo de cambio oficial USD -> CLP','2026-11-25 22:43:56'),
 (7,'TipoCambioEUR','1132.81','Tipo de cambio oficial EUR -> CLP','2026-11-25 22:43:56'),
-(8,'FechaTipoCambio','2026-11-25','Fecha de última sincronización diaria de tipo de cambio','2026-11-25 12:40:41');
+(8,'FechaTipoCambio','2026-11-26','Fecha de última sincronización diaria de tipo de cambio','2026-11-26 11:31:56');
 /*!40000 ALTER TABLE `configuracionglobal` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -725,7 +789,7 @@ CREATE TABLE `cotizacionimportacion` (
   KEY `IdUsuario` (`IdUsuario`),
   CONSTRAINT `cotizacionimportacion_ibfk_1` FOREIGN KEY (`IdLaboratorio`) REFERENCES `laboratorio` (`IdLaboratorio`),
   CONSTRAINT `cotizacionimportacion_ibfk_2` FOREIGN KEY (`IdUsuario`) REFERENCES `usuario` (`IdUsuario`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -738,7 +802,8 @@ INSERT INTO `cotizacionimportacion` VALUES
 (1,1,'2026-11-22','CLP',1.0000,'Convertida',3),
 (2,5,'2026-11-22','CLP',1.0000,'Convertida',3),
 (3,5,'2026-11-22','CLP',1.0000,'Convertida',3),
-(4,7,'2026-11-25','EUR',1114.3100,'Convertida',1);
+(4,7,'2026-11-25','EUR',1114.3100,'Convertida',1),
+(5,1,'2026-11-26','CLP',1.0000,'Convertida',1);
 /*!40000 ALTER TABLE `cotizacionimportacion` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
@@ -895,7 +960,7 @@ CREATE TABLE `cuentaporpagar` (
   CONSTRAINT `cuentaporpagar_ibfk_1` FOREIGN KEY (`IdRecepcion`) REFERENCES `recepcioncompra` (`IdRecepcion`),
   CONSTRAINT `cuentaporpagar_ibfk_2` FOREIGN KEY (`IdLaboratorio`) REFERENCES `laboratorio` (`IdLaboratorio`),
   CONSTRAINT `cuentaporpagar_ibfk_3` FOREIGN KEY (`IdUsuario`) REFERENCES `usuario` (`IdUsuario`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -907,7 +972,11 @@ LOCK TABLES `cuentaporpagar` WRITE;
 INSERT INTO `cuentaporpagar` VALUES
 (1,1,2,484330.00,'Pagada',5),
 (2,2,1,113526.00,'Pendiente',3),
-(4,7,7,397809.00,'Parcial',1);
+(4,7,7,397809.00,'Parcial',1),
+(6,17,3,83799.80,'Pendiente',1),
+(7,18,7,105910.00,'Pendiente',1),
+(8,19,2,148512.00,'Pendiente',1),
+(9,20,1,124950.00,'Pendiente',1);
 /*!40000 ALTER TABLE `cuentaporpagar` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
@@ -975,7 +1044,7 @@ CREATE TABLE `cuentascobrar` (
   KEY `IdUsuario` (`IdUsuario`),
   CONSTRAINT `cuentascobrar_ibfk_1` FOREIGN KEY (`IdVenta`) REFERENCES `venta` (`IdVenta`),
   CONSTRAINT `cuentascobrar_ibfk_2` FOREIGN KEY (`IdUsuario`) REFERENCES `usuario` (`IdUsuario`)
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -990,7 +1059,11 @@ INSERT INTO `cuentascobrar` VALUES
 (3,5,'2026-12-02',222960.00,'Parcial',2),
 (4,6,'2026-12-14',266890.00,'Pendiente',2),
 (5,7,'2027-01-01',534780.00,'Pendiente',2),
-(9,19,'2026-12-25',191920.00,'Pendiente',1);
+(9,19,'2026-12-25',191920.00,'Pendiente',1),
+(10,20,'2026-12-26',669910.00,'Pendiente',1),
+(11,21,'2026-12-26',24990.00,'Pendiente',1),
+(12,22,'2026-12-26',0.00,'Pagado',1),
+(13,23,'2026-12-26',56212.00,'Pendiente',1);
 /*!40000 ALTER TABLE `cuentascobrar` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
@@ -1216,7 +1289,7 @@ CREATE TABLE `detalleasiento` (
   KEY `IdCuentaContable` (`IdCuentaContable`),
   CONSTRAINT `detalleasiento_ibfk_1` FOREIGN KEY (`IdAsiento`) REFERENCES `asientocontable` (`IdAsiento`),
   CONSTRAINT `detalleasiento_ibfk_2` FOREIGN KEY (`IdCuentaContable`) REFERENCES `cuentacontable` (`IdCuentaContable`)
-) ENGINE=InnoDB AUTO_INCREMENT=77 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=116 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1256,7 +1329,41 @@ INSERT INTO `detalleasiento` VALUES
 (72,26,7,0.00,161277.31),
 (73,26,6,0.00,30642.69),
 (74,27,8,159000.00,0.00),
-(75,27,3,0.00,159000.00);
+(75,27,3,0.00,159000.00),
+(76,28,2,669910.00,0.00),
+(77,28,7,0.00,562949.58),
+(78,28,6,0.00,106960.42),
+(79,29,8,437000.00,0.00),
+(80,29,3,0.00,437000.00),
+(82,30,2,24990.00,0.00),
+(83,30,7,0.00,21000.00),
+(84,30,6,0.00,3990.00),
+(85,31,8,16200.00,0.00),
+(86,31,3,0.00,16200.00),
+(88,32,2,36990.00,0.00),
+(89,32,7,0.00,31084.03),
+(90,32,6,0.00,5905.97),
+(91,33,8,24500.00,0.00),
+(92,33,3,0.00,24500.00),
+(94,34,1,36990.00,0.00),
+(95,34,2,0.00,36990.00),
+(96,35,2,56212.00,0.00),
+(97,35,7,0.00,47236.97),
+(98,35,6,0.00,8975.03),
+(99,36,8,44500.00,0.00),
+(100,36,3,0.00,44500.00),
+(104,38,3,70420.00,0.00),
+(105,38,4,13379.80,0.00),
+(106,38,5,0.00,83799.80),
+(107,39,3,89000.00,0.00),
+(108,39,4,16910.00,0.00),
+(109,39,5,0.00,105910.00),
+(110,40,3,124800.00,0.00),
+(111,40,4,23712.00,0.00),
+(112,40,5,0.00,148512.00),
+(113,41,3,105000.00,0.00),
+(114,41,4,19950.00,0.00),
+(115,41,5,0.00,124950.00);
 /*!40000 ALTER TABLE `detalleasiento` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1278,7 +1385,7 @@ CREATE TABLE `detallecotizacion` (
   KEY `IdVariante` (`IdVariante`),
   CONSTRAINT `detallecotizacion_ibfk_1` FOREIGN KEY (`IdCotizacion`) REFERENCES `cotizacionimportacion` (`IdCotizacion`),
   CONSTRAINT `detallecotizacion_ibfk_2` FOREIGN KEY (`IdVariante`) REFERENCES `varianteproducto` (`IdVariante`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1291,7 +1398,8 @@ INSERT INTO `detallecotizacion` VALUES
 (1,1,1,10,15900.00),
 (2,2,4,8,10500.00),
 (3,3,4,15,10100.00),
-(4,4,5,15,20.00);
+(4,4,5,15,20.00),
+(5,5,4,10,10500.00);
 /*!40000 ALTER TABLE `detallecotizacion` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1314,7 +1422,7 @@ CREATE TABLE `detalleordencompra` (
   KEY `IdVariante` (`IdVariante`),
   CONSTRAINT `detalleordencompra_ibfk_1` FOREIGN KEY (`IdOC`) REFERENCES `ordencompra` (`IdOC`),
   CONSTRAINT `detalleordencompra_ibfk_2` FOREIGN KEY (`IdVariante`) REFERENCES `varianteproducto` (`IdVariante`)
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1331,7 +1439,14 @@ INSERT INTO `detalleordencompra` VALUES
 (5,3,1,10,6,15900.00),
 (6,4,4,8,0,10500.00),
 (7,5,4,15,0,10100.00),
-(8,6,5,15,15,22286.20);
+(8,6,5,15,15,22286.20),
+(9,7,5,10,0,17605.00),
+(10,8,5,10,0,17605.00),
+(11,8,6,5,0,25900.00),
+(12,9,5,4,4,17605.00),
+(13,10,3,10,10,8900.00),
+(14,11,10,8,8,15600.00),
+(15,12,4,10,10,10500.00);
 /*!40000 ALTER TABLE `detalleordencompra` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1358,7 +1473,7 @@ CREATE TABLE `detallerecepcion` (
   CONSTRAINT `detallerecepcion_ibfk_1` FOREIGN KEY (`IdRecepcion`) REFERENCES `recepcioncompra` (`IdRecepcion`),
   CONSTRAINT `detallerecepcion_ibfk_2` FOREIGN KEY (`IdDetalleOC`) REFERENCES `detalleordencompra` (`IdDetalleOC`),
   CONSTRAINT `detallerecepcion_ibfk_3` FOREIGN KEY (`IdVariante`) REFERENCES `varianteproducto` (`IdVariante`)
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1371,7 +1486,11 @@ INSERT INTO `detallerecepcion` VALUES
 (1,1,1,1,'LOT-ISD-2026A','2028-01-22',20,15900.00),
 (2,1,2,3,'LOT-CER-2026A','2028-05-22',10,8900.00),
 (3,2,5,1,'ISD-DEMO-J01','2027-11-22',6,15900.00),
-(7,7,8,5,'LOT-LRP-ANT-50ML-2026','2028-12-30',15,22286.20);
+(7,7,8,5,'LOT-LRP-ANT-50ML-2026','2028-12-30',15,22286.20),
+(17,17,12,5,'LOT-LRP-ANT-50ML-261126','2028-11-30',4,17605.00),
+(18,18,13,3,'LOT-CER-GEL-236ML-261126','2028-11-26',10,8900.00),
+(19,19,14,10,'LOT-LRP-EFF-40ML-261126','2028-11-26',8,15600.00),
+(20,20,15,4,'LOT-AVE-CIC-40ML-261126','2028-11-30',10,10500.00);
 /*!40000 ALTER TABLE `detallerecepcion` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1509,7 +1628,7 @@ CREATE TABLE `inventario` (
   KEY `IdBodega` (`IdBodega`),
   CONSTRAINT `inventario_ibfk_1` FOREIGN KEY (`IdVariante`) REFERENCES `varianteproducto` (`IdVariante`),
   CONSTRAINT `inventario_ibfk_2` FOREIGN KEY (`IdBodega`) REFERENCES `bodega` (`IdBodega`)
-) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=37 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1520,21 +1639,21 @@ LOCK TABLES `inventario` WRITE;
 /*!40000 ALTER TABLE `inventario` DISABLE KEYS */;
 INSERT INTO `inventario` VALUES
 (1,1,1,35,0,'2026-11-25 22:48:09'),
-(2,2,1,25,0,'2026-11-22 22:19:35'),
-(3,3,1,50,0,'2026-11-22 22:19:35'),
+(2,2,1,24,0,'2026-11-26 11:38:34'),
+(3,3,1,45,0,'2026-11-26 11:57:22'),
 (4,4,1,30,0,'2026-11-22 22:19:35'),
-(5,5,1,37,0,'2026-11-25 22:10:54'),
+(5,5,1,40,0,'2026-11-26 13:36:10'),
 (6,6,1,25,0,'2026-11-22 22:19:35'),
 (7,7,1,30,0,'2026-11-22 22:19:35'),
 (8,8,1,40,0,'2026-11-22 22:19:35'),
-(9,9,1,28,0,'2026-11-25 22:21:38'),
-(10,10,1,25,0,'2026-11-22 22:19:35'),
+(9,9,1,23,0,'2026-11-26 11:35:23'),
+(10,10,1,33,0,'2026-11-26 14:01:12'),
 (11,11,1,35,0,'2026-11-22 22:19:35'),
-(12,12,1,12,0,'2026-11-22 22:19:35'),
+(12,12,1,8,0,'2026-11-26 11:35:23'),
 (13,1,2,20,0,'2026-11-22 22:19:35'),
 (14,2,2,15,0,'2026-11-22 22:19:35'),
 (15,3,2,20,0,'2026-11-22 22:19:35'),
-(16,4,2,15,0,'2026-11-22 22:19:35'),
+(16,4,2,25,0,'2026-11-26 14:21:35'),
 (17,5,2,15,0,'2026-11-22 22:19:35'),
 (18,6,2,10,0,'2026-11-22 22:19:35'),
 (19,7,2,15,0,'2026-11-22 22:19:35'),
@@ -1543,7 +1662,18 @@ INSERT INTO `inventario` VALUES
 (22,10,2,15,0,'2026-11-22 22:19:35'),
 (23,11,2,15,0,'2026-11-22 22:19:35'),
 (24,12,2,8,0,'2026-11-22 22:19:35'),
-(25,1,3,6,0,'2026-11-22 19:24:49');
+(25,1,3,6,0,'2026-11-22 19:24:49'),
+(26,3,3,10,0,'2026-11-26 13:39:36'),
+(27,13,1,20,0,'2026-11-26 15:11:11'),
+(28,14,1,20,0,'2026-11-26 15:11:11'),
+(29,15,1,20,0,'2026-11-26 15:11:11'),
+(30,16,1,20,0,'2026-11-26 15:11:11'),
+(31,17,1,20,0,'2026-11-26 15:11:11'),
+(32,18,1,20,0,'2026-11-26 15:11:11'),
+(33,19,1,20,0,'2026-11-26 15:11:11'),
+(34,20,1,20,0,'2026-11-26 15:11:11'),
+(35,21,1,20,0,'2026-11-26 15:11:11'),
+(36,22,1,20,0,'2026-11-26 15:11:11');
 /*!40000 ALTER TABLE `inventario` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1656,7 +1786,7 @@ CREATE TABLE `lote` (
   KEY `IdBodega` (`IdBodega`),
   CONSTRAINT `lote_ibfk_1` FOREIGN KEY (`IdVariante`) REFERENCES `varianteproducto` (`IdVariante`),
   CONSTRAINT `lote_chk_1` CHECK (`Estado` in (_utf8mb4'Disponible',_utf8mb4'Cuarentena',_utf8mb4'Vencido',_utf8mb4'Agotado'))
-) ENGINE=InnoDB AUTO_INCREMENT=30 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=53 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1668,17 +1798,17 @@ LOCK TABLES `lote` WRITE;
 INSERT INTO `lote` VALUES
 (1,1,1,'LOT-ISD-2026A','2026-10-13','2028-01-22',15900.00,30,10,'Agotado'),
 (2,1,1,'LOT-ISD-2026B','2026-11-12','2028-09-22',15900.00,25,25,'Disponible'),
-(3,2,1,'LOT-LRP-HB5-01','2026-10-18','2028-03-22',24500.00,30,25,'Disponible'),
-(4,3,1,'LOT-CER-2026A','2026-10-08','2028-05-22',8900.00,60,50,'Disponible'),
+(3,2,1,'LOT-LRP-HB5-01','2026-10-18','2028-03-22',24500.00,30,24,'Disponible'),
+(4,3,1,'LOT-CER-2026A','2026-10-08','2028-05-22',8900.00,60,45,'Disponible'),
 (5,4,1,'LOT-AVE-CIC-01','2026-10-23','2028-02-22',10500.00,35,30,'Disponible'),
-(6,5,1,'LOT-LRP-ANT-01','2026-10-28','2028-06-22',16200.00,40,23,'Disponible'),
+(6,5,1,'LOT-LRP-ANT-01','2026-10-28','2028-06-22',16200.00,40,22,'Disponible'),
 (7,6,1,'LOT-EUC-APG-01','2026-11-02','2028-04-22',25900.00,30,25,'Disponible'),
 (8,7,1,'LOT-VIC-M89-01','2026-10-25','2028-07-22',20500.00,35,30,'Disponible'),
 (9,8,1,'LOT-BIO-SEN-01','2026-10-31','2028-11-22',12400.00,45,40,'Disponible'),
-(10,9,1,'LOT-CER-CRE-01','2026-11-04','2028-08-22',13800.00,40,28,'Disponible'),
+(10,9,1,'LOT-CER-CRE-01','2026-11-04','2028-08-22',13800.00,40,23,'Disponible'),
 (11,10,1,'LOT-LRP-EFF-01','2026-11-07','2028-03-22',15600.00,30,25,'Disponible'),
 (12,11,1,'LOT-EUC-OIL-01','2026-11-10','2028-05-22',14900.00,40,35,'Disponible'),
-(13,12,1,'LOT-SKC-CEF-01','2026-11-12','2027-11-22',92000.00,15,12,'Disponible'),
+(13,12,1,'LOT-SKC-CEF-01','2026-11-12','2027-11-22',92000.00,15,8,'Disponible'),
 (14,1,2,'LOT-ISD-PRV-01','2026-11-02','2028-05-22',15900.00,20,20,'Disponible'),
 (15,2,2,'LOT-LRP-PRV-02','2026-11-02','2028-05-22',24500.00,15,15,'Disponible'),
 (16,3,2,'LOT-CER-PRV-03','2026-11-02','2028-07-22',8900.00,20,20,'Disponible'),
@@ -1692,7 +1822,21 @@ INSERT INTO `lote` VALUES
 (24,11,2,'LOT-EUC-PRV-11','2026-11-14','2028-06-22',14900.00,15,15,'Disponible'),
 (25,12,2,'LOT-SKC-PRV-12','2026-11-14','2028-01-22',92000.00,8,8,'Disponible'),
 (26,1,3,'ISD-DEMO-J01','2026-11-22','2027-11-22',15900.00,6,6,'Disponible'),
-(29,5,1,'LOT-LRP-ANT-50ML-2026','2026-11-25','2028-12-30',22286.20,15,14,'Disponible');
+(29,5,1,'LOT-LRP-ANT-50ML-2026','2026-11-25','2028-12-30',22286.20,15,14,'Disponible'),
+(39,5,1,'LOT-LRP-ANT-50ML-261126','2026-11-26','2028-11-30',17605.00,4,4,'Disponible'),
+(40,3,3,'LOT-CER-GEL-236ML-261126','2026-11-26','2028-11-26',8900.00,10,10,'Disponible'),
+(41,10,1,'LOT-LRP-EFF-40ML-261126','2026-11-26','2028-11-26',15600.00,8,8,'Disponible'),
+(42,4,2,'LOT-AVE-CIC-40ML-261126','2026-11-26','2028-11-30',10500.00,10,10,'Disponible'),
+(43,13,1,'LOT-ISD-FLV-30AMP-INIT','2026-11-26','2028-06-30',26500.00,20,20,'Disponible'),
+(44,14,1,'LOT-ISD-URE-400ML-INIT','2026-11-26','2028-06-30',11800.00,20,20,'Disponible'),
+(45,15,1,'LOT-EUC-DMP-200ML-INIT','2026-11-26','2028-06-30',9800.00,20,20,'Disponible'),
+(46,16,1,'LOT-AVE-AGT-300ML-INIT','2026-11-26','2028-06-30',8200.00,20,20,'Disponible'),
+(47,17,1,'LOT-AVE-CLN-400ML-INIT','2026-11-26','2028-06-30',13400.00,20,20,'Disponible'),
+(48,18,1,'LOT-BIO-ATO-500ML-INIT','2026-11-26','2028-06-30',14200.00,20,20,'Disponible'),
+(49,19,1,'LOT-BIO-PHO-40ML-INIT','2026-11-26','2028-06-30',13900.00,20,20,'Disponible'),
+(50,20,1,'LOT-DMT-NIA-30ML-INIT','2026-11-26','2028-06-30',11500.00,20,20,'Disponible'),
+(51,21,1,'LOT-DMT-CER-50ML-INIT','2026-11-26','2028-06-30',13200.00,20,20,'Disponible'),
+(52,22,1,'LOT-DMT-SOL-50ML-INIT','2026-11-26','2028-06-30',12800.00,20,20,'Disponible');
 /*!40000 ALTER TABLE `lote` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1709,7 +1853,7 @@ CREATE TABLE `marca` (
   `Descripcion` varchar(255) DEFAULT NULL,
   `Activo` tinyint(1) DEFAULT 1,
   PRIMARY KEY (`IdMarca`)
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1726,7 +1870,8 @@ INSERT INTO `marca` VALUES
 (5,'Avène','Dermocosmética con agua termal calmante para pieles intolerantes',1),
 (6,'Vichy','Cosmecéutica mineral fortalecedora y antiedad clínica',1),
 (7,'Bioderma','Ecobiología al servicio de la dermatología clínica',1),
-(8,'SkinCeuticals','Cosmecéutica avanzada de alta potencia antioxidante',1);
+(8,'SkinCeuticals','Cosmecéutica avanzada de alta potencia antioxidante',1),
+(9,'DermoTest','Línea dermocosmética clínica de Laboratorio DermoPrueba SpA.',1);
 /*!40000 ALTER TABLE `marca` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
@@ -1837,7 +1982,7 @@ CREATE TABLE `movimientoinventario` (
   CONSTRAINT `movimientoinventario_ibfk_1` FOREIGN KEY (`IdLote`) REFERENCES `lote` (`IdLote`),
   CONSTRAINT `movimientoinventario_ibfk_2` FOREIGN KEY (`IdTipoMovimiento`) REFERENCES `tipomovimiento` (`IdTipoMovimiento`),
   CONSTRAINT `movimientoinventario_ibfk_3` FOREIGN KEY (`IdUsuario`) REFERENCES `usuario` (`IdUsuario`)
-) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=27 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1852,7 +1997,16 @@ INSERT INTO `movimientoinventario` VALUES
 (13,29,1,4,1,'2026-11-25 18:16:00',1,50,49,'DEV-2','Discrepancia de lote / cantidad: pruebaaaaaa','DevProveedor',2),
 (14,6,1,2,1,'2026-11-25 22:10:54',12,49,37,'Venta #17','Descuento automático FEFO (RF-VEN-05)','Salida',28),
 (15,10,1,2,1,'2026-11-25 22:21:38',7,35,28,'Venta #18','Descuento automático FEFO (RF-VEN-05)','Salida',29),
-(16,1,1,2,1,'2026-11-25 22:48:09',10,45,35,'Venta #19','Descuento automático FEFO (RF-VEN-05)','Salida',30);
+(16,1,1,2,1,'2026-11-25 22:48:09',10,45,35,'Venta #19','Descuento automático FEFO (RF-VEN-05)','Salida',30),
+(17,10,1,2,1,'2026-11-26 11:35:23',5,28,23,'Venta #20','Descuento automático FEFO (RF-VEN-05)','Salida',31),
+(18,13,1,2,1,'2026-11-26 11:35:23',4,12,8,'Venta #20','Descuento automático FEFO (RF-VEN-05)','Salida',32),
+(19,6,1,2,1,'2026-11-26 11:38:02',1,37,36,'Venta #21','Descuento automático FEFO (RF-VEN-05)','Salida',33),
+(20,3,1,2,1,'2026-11-26 11:38:34',1,25,24,'Venta #22','Descuento automático FEFO (RF-VEN-05)','Salida',34),
+(21,4,1,2,1,'2026-11-26 11:57:22',5,50,45,'Venta #23','Descuento automático FEFO (RF-VEN-05)','Salida',35),
+(23,39,1,1,1,'2026-11-26 13:36:10',4,36,40,'Entrada #17','Recepción de compra','Entrada',17),
+(24,40,3,1,1,'2026-11-26 13:39:36',10,0,10,'Entrada #18','Recepción de compra','Entrada',18),
+(25,41,1,1,1,'2026-11-26 14:01:12',8,25,33,'Entrada #19','Recepción de compra','Entrada',19),
+(26,42,2,1,1,'2026-11-26 14:21:35',10,15,25,'Entrada #20','Recepción de compra','Entrada',20);
 /*!40000 ALTER TABLE `movimientoinventario` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1884,7 +2038,7 @@ CREATE TABLE `ordencompra` (
   CONSTRAINT `ordencompra_ibfk_2` FOREIGN KEY (`IdCotizacion`) REFERENCES `cotizacionimportacion` (`IdCotizacion`),
   CONSTRAINT `ordencompra_ibfk_3` FOREIGN KEY (`IdUsuario`) REFERENCES `usuario` (`IdUsuario`),
   CONSTRAINT `ordencompra_chk_1` CHECK (`Estado` in (_utf8mb4'Borrador',_utf8mb4'Emitida',_utf8mb4'Parcial',_utf8mb4'Recibida',_utf8mb4'Anulada'))
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1899,7 +2053,13 @@ INSERT INTO `ordencompra` VALUES
 (3,'OC-DEMO-J01',1,1,'2026-11-22','2026-11-27','Parcial',159000.00,30210.00,189210.00,3),
 (4,'OC-DEMO-J02',5,2,'2026-11-22','2026-11-27','Emitida',84000.00,15960.00,99960.00,3),
 (5,'OC-2026-0005',5,3,'2026-11-23','2027-01-07','Borrador',151500.00,28785.00,180285.00,1),
-(6,'OC-2026-0006',7,4,'2026-11-25','2026-12-25','Recibida',334293.00,63516.00,397809.00,1);
+(6,'OC-2026-0006',7,4,'2026-11-25','2026-12-25','Recibida',334293.00,63516.00,397809.00,1),
+(7,'OC-2026-0007',3,NULL,'2026-11-26','2027-01-10','Anulada',176050.00,33449.50,209499.50,1),
+(8,'OC-2026-0008',3,NULL,'2026-11-26','2027-01-10','Emitida',305550.00,58054.50,363604.50,1),
+(9,'OC-2026-0009',3,NULL,'2026-11-26','2027-01-10','Recibida',70420.00,13379.80,83799.80,1),
+(10,'OC-2026-0010',7,NULL,'2026-11-26','2026-12-31','Recibida',89000.00,16910.00,105910.00,1),
+(11,'OC-2026-0011',2,NULL,'2026-11-26','2027-01-25','Recibida',124800.00,23712.00,148512.00,1),
+(12,'OC-2026-0012',1,5,'2026-11-26','2026-12-26','Recibida',105000.00,19950.00,124950.00,1);
 /*!40000 ALTER TABLE `ordencompra` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
@@ -2122,7 +2282,7 @@ CREATE TABLE `producto` (
   KEY `IdMarca` (`IdMarca`),
   CONSTRAINT `producto_ibfk_1` FOREIGN KEY (`IdCategoria`) REFERENCES `categoria` (`IdCategoria`),
   CONSTRAINT `producto_ibfk_2` FOREIGN KEY (`IdMarca`) REFERENCES `marca` (`IdMarca`)
-) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=23 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2143,7 +2303,17 @@ INSERT INTO `producto` VALUES
 (9,5,3,'Crema Hidratante Piel Seca a Muy Seca','Crema rica restauradora de la barrera cutánea con tecnología MVE y ceramidas',15,25,1),
 (10,4,2,'Effaclar Duo+M Tratamiento Anti-Imperfecciones','Corrector triple acción para piel grasa con tendencia acneica',12,22,1),
 (11,1,4,'Sun Face Oil Control Gel-Crema Toque Seco FPS 50+','Protector solar facial matificante anti-brillo por 12 horas',15,25,1),
-(12,2,8,'C E Ferulic Sérum Antioxidante','Sérum antioxidante de alta potencia con 15% Vitamina C pura, Vitamina E y Ácido Ferúlico',5,10,1);
+(12,2,8,'C E Ferulic Sérum Antioxidante','Sérum antioxidante de alta potencia con 15% Vitamina C pura, Vitamina E y Ácido Ferúlico',5,10,1),
+(13,2,1,'Isdinceutics Flavo-C Ultraglican','Ampollas antioxidantes con vitamina C y ultraglicanos para luminosidad facial.',5,8,1),
+(14,5,1,'Ureadin Lotion 10 Hidratación Intensa','Loción corporal hidratante con Urea ISDIN 10% para piel seca y tirante.',5,8,1),
+(15,3,4,'DermoPure Oil Control Gel Limpiador','Gel limpiador facial sin jabón para piel grasa con tendencia acneica.',5,8,1),
+(16,2,5,'Agua Termal de Avène Spray Calmante','Bruma calmante, suavizante y desensibilizante para pieles sensibles.',5,8,1),
+(17,3,5,'Cleanance Gel Limpiador Purificante','Gel limpiador seborregulador y matificante para rostro y cuerpo.',5,8,1),
+(18,5,7,'Atoderm Crème Ultra Nutritiva','Crema corporal ultranutritiva y protectora para pieles secas y sensibles.',5,8,1),
+(19,1,7,'Photoderm MAX Aquafluide SPF 50+','Fotoprotector facial textura ultraligera toque seco alta protección UVA/UVB.',5,8,1),
+(20,4,9,'Sérum Niacinamida 10% + Zinc Clínico','Concentrado seborregulador y calmante para poros dilatados e imperfecciones.',5,8,1),
+(21,2,9,'Crema Barrera Ceramidas Pro','Emulsión reparadora intensiva de la barrera cutánea con ceramidas 1, 3 y 6.',5,8,1),
+(22,1,9,'Fluido Fotoprotector Mineral SPF 50+','Protector solar mineral de amplio espectro apto para pieles reactivas.',5,8,1);
 /*!40000 ALTER TABLE `producto` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -2166,7 +2336,7 @@ CREATE TABLE `recepcioncompra` (
   KEY `IdUsuario` (`IdUsuario`),
   CONSTRAINT `recepcioncompra_ibfk_1` FOREIGN KEY (`IdOC`) REFERENCES `ordencompra` (`IdOC`),
   CONSTRAINT `recepcioncompra_ibfk_2` FOREIGN KEY (`IdUsuario`) REFERENCES `usuario` (`IdUsuario`)
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2178,7 +2348,11 @@ LOCK TABLES `recepcioncompra` WRITE;
 INSERT INTO `recepcioncompra` VALUES
 (1,1,'GD-884920','2026-10-21','Aprobada',4),
 (2,3,'GD-DEMO-J01','2026-11-22','Parcial',3),
-(7,6,'GD-PRUEBA-01','2026-11-25','Completa',1);
+(7,6,'GD-PRUEBA-01','2026-11-25','Completa',1),
+(17,9,'GD-PRUEBA-02','2026-11-26','Completa',1),
+(18,10,'GD-PRUEBA-03','2026-11-26','Completa',1),
+(19,11,'GD-2026-0019','2026-11-26','Completa',1),
+(20,12,'GD-2026-0020','2026-11-26','Completa',1);
 /*!40000 ALTER TABLE `recepcioncompra` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
@@ -2322,7 +2496,7 @@ CREATE TABLE `secuenciafolio` (
 LOCK TABLES `secuenciafolio` WRITE;
 /*!40000 ALTER TABLE `secuenciafolio` DISABLE KEYS */;
 INSERT INTO `secuenciafolio` VALUES
-('Boleta',1004),
+('Boleta',1008),
 ('Factura',1008),
 ('Nota de Credito',5001);
 /*!40000 ALTER TABLE `secuenciafolio` ENABLE KEYS */;
@@ -2392,7 +2566,7 @@ INSERT INTO `usuario` VALUES
 (3,3,'Compras','comprador@dermo.cl','pbkdf2-sha256$Tt61cZwtF5gtCBCf3ad+lw==$zrAFYZN+B5/YFmzOOb0tUN97HPoKBsvbIvX7dr8JMhg=','Comprador',1),
 (4,4,'Bodeguero Central','bodega@dermo.cl','pbkdf2-sha256$haKZ7+EoggjyQP/EEDN+9Q==$9MzXUlc9HHT4EGD82lF1Si7wghN4RXyxH1+ENr+o2tw=','Bodeguero',1),
 (5,5,'Contador General','contador@dermo.cl','pbkdf2-sha256$eEUfVdUvojB3ckEWcfJLeQ==$Caj7X503qffbLOz9zSx+f08LtMW28BB/zVKiRd9R4Us=','Contador',1),
-(6,2,'Valentina Rojas (Ventas)','vrojas@dermo.cl','pbkdf2-sha256$GQRFpDwKtZ9uQ9A15aGABQ==$P6x0CHQAdX5ZI43HH94OUZF73wnNiTqpRHZyrXdcCSg=','Vendedor',1);
+(6,2,'Ventas Rojas','vrojas@dermo.cl','pbkdf2-sha256$Gy/u/N0gb+YcxqnQObG39w==$60O/kHuZKsySsj7lAC496SaN+9zhyc9BZkdfW0kyjKI=','Vendedor',1);
 /*!40000 ALTER TABLE `usuario` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
@@ -2464,7 +2638,7 @@ CREATE TABLE `varianteproducto` (
   UNIQUE KEY `Sku` (`Sku`),
   KEY `IdProducto` (`IdProducto`),
   CONSTRAINT `varianteproducto_ibfk_1` FOREIGN KEY (`IdProducto`) REFERENCES `producto` (`IdProducto`)
-) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=23 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2475,17 +2649,27 @@ LOCK TABLES `varianteproducto` WRITE;
 /*!40000 ALTER TABLE `varianteproducto` DISABLE KEYS */;
 INSERT INTO `varianteproducto` VALUES
 (1,1,'ISD-FW-50ML','Frasco 50ml','SPF 50 · Sin Color','Frasco 50ml','Incoloro',23990.00,15900.00,61,1),
-(2,2,'LRP-HB5-30ML','Gotero 30ml','Ácido Hialurónico + Vit B5','Gotero 30ml','Traslúcido',36990.00,24500.00,40,1),
-(3,3,'CER-GEL-236ML','Dispensador 236ml','Piel Normal a Grasa','Dispensador 236ml','Neutro',14990.00,8900.00,70,1),
-(4,4,'AVE-CIC-40ML','Tubo 40ml','Cobre-Zinc + C+-Restore','Tubo 40ml','Blanco',16990.00,10500.00,45,1),
-(5,5,'LRP-ANT-50ML','Frasco 50ml','SPF 50+ Fluido Invisible','Frasco 50ml','Invisible',24990.00,17604.51,52,1),
+(2,2,'LRP-HB5-30ML','Gotero 30ml','Ácido Hialurónico + Vit B5','Gotero 30ml','Traslúcido',36990.00,24500.00,39,1),
+(3,3,'CER-GEL-236ML','Dispensador 236ml','Piel Normal a Grasa','Dispensador 236ml','Neutro',14990.00,8900.00,75,1),
+(4,4,'AVE-CIC-40ML','Tubo 40ml','Cobre-Zinc + C+-Restore','Tubo 40ml','Blanco',16990.00,10500.00,55,1),
+(5,5,'LRP-ANT-50ML','Frasco 50ml','SPF 50+ Fluido Invisible','Frasco 50ml','Invisible',24990.00,17604.55,55,1),
 (6,6,'EUC-APG-30ML','Dispensador Dual 30ml','Thiamidol + Ác. Hialurónico','Dispensador 30ml','Blanco/Rosa',38990.00,25900.00,35,1),
 (7,7,'VIC-M89-50ML','Frasco Dosificador 50ml','89% Agua Volcánica + Hialurónico','Frasco 50ml','Transparente',31990.00,20500.00,45,1),
 (8,8,'BIO-SEN-500ML','Botella 500ml','Piel Sensible / Reactiva','Botella 500ml','Incoloro',19490.00,12400.00,60,1),
-(9,9,'CER-CRE-454G','Pote 454g','3 Ceramidas Esenciales','Pote 454g','Blanco',21990.00,13800.00,48,1),
-(10,10,'LRP-EFF-40ML','Tubo 40ml','Phylobioma + Niacinamida','Tubo 40ml','Blanco',23490.00,15600.00,40,1),
+(9,9,'CER-CRE-454G','Pote 454g','3 Ceramidas Esenciales','Pote 454g','Blanco',21990.00,13800.00,43,1),
+(10,10,'LRP-EFF-40ML','Tubo 40ml','Phylobioma + Niacinamida','Tubo 40ml','Blanco',23490.00,15600.00,48,1),
 (11,11,'EUC-OIL-50ML','Frasco 50ml','L-Carnitina Toque Seco FPS 50+','Frasco 50ml','Sin Color',22490.00,14900.00,50,1),
-(12,12,'SKC-CEF-30ML','Gotero 30ml','15% L-Ácido Ascórbico + Ferúlico','Gotero 30ml','Ámbar',139990.00,92000.00,20,1);
+(12,12,'SKC-CEF-30ML','Gotero 30ml','15% L-Ácido Ascórbico + Ferúlico','Gotero 30ml','Ámbar',139990.00,92000.00,16,1),
+(13,13,'ISD-FLV-30AMP','Caja 30 Ampollas','30 x 2ml','Caja Ampollas','Sin color',39990.00,26500.00,20,1),
+(14,14,'ISD-URE-400ML','Frasco 400ml','400 ml','Frasco Dosificador','Sin color',18490.00,11800.00,20,1),
+(15,15,'EUC-DMP-200ML','Frasco 200ml','200 ml','Frasco','Sin color',15490.00,9800.00,20,1),
+(16,16,'AVE-AGT-300ML','Spray 300ml','300 ml','Aerosol','Sin color',13490.00,8200.00,20,1),
+(17,17,'AVE-CLN-400ML','Dispensador 400ml','400 ml','Dispensador','Sin color',20990.00,13400.00,20,1),
+(18,18,'BIO-ATO-500ML','Dispensador 500ml','500 ml','Dispensador','Sin color',21990.00,14200.00,20,1),
+(19,19,'BIO-PHO-40ML','Tubo 40ml','40 ml','Tubo','Sin color',21490.00,13900.00,20,1),
+(20,20,'DMT-NIA-30ML','Gotero 30ml','30 ml','Frasco Gotero','Sin color',18990.00,11500.00,20,1),
+(21,21,'DMT-CER-50ML','Frasco Airless 50ml','50 ml','Airless','Sin color',20990.00,13200.00,20,1),
+(22,22,'DMT-SOL-50ML','Frasco 50ml','50 ml','Frasco','Sin color',19990.00,12800.00,20,1);
 /*!40000 ALTER TABLE `varianteproducto` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -2519,7 +2703,7 @@ CREATE TABLE `venta` (
   CONSTRAINT `venta_ibfk_1` FOREIGN KEY (`IdCliente`) REFERENCES `cliente` (`IdCliente`),
   CONSTRAINT `venta_ibfk_2` FOREIGN KEY (`IdCotizacion`) REFERENCES `cotizacion` (`IdCotizacion`),
   CONSTRAINT `venta_ibfk_3` FOREIGN KEY (`IdUsuario`) REFERENCES `usuario` (`IdUsuario`)
-) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=24 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2541,7 +2725,11 @@ INSERT INTO `venta` VALUES
 (10,'Nota de Credito','NC-005001','2026-11-22',37798.00,7182.00,0.00,44980.00,'Devolucion','Emitida',1,NULL,2,6),
 (17,'Boleta','BOL-001003','2026-11-25',167966.39,31913.61,100000.00,199880.00,'contado','Emitida',6,NULL,1,NULL),
 (18,'Boleta','BOL-001004','2026-11-25',129352.94,24577.06,0.00,153930.00,'contado','Emitida',9,7,1,NULL),
-(19,'Factura','FAC-001008','2026-11-25',161277.31,30642.69,47980.00,191920.00,'credito','Emitida',4,NULL,1,NULL);
+(19,'Factura','FAC-001008','2026-11-25',161277.31,30642.69,47980.00,191920.00,'credito','Emitida',4,NULL,1,NULL),
+(20,'Boleta','BOL-001005','2026-11-26',562949.58,106960.42,0.00,669910.00,'credito','Emitida',6,NULL,1,NULL),
+(21,'Boleta','BOL-001006','2026-11-26',21000.00,3990.00,0.00,24990.00,'credito','Emitida',6,NULL,1,NULL),
+(22,'Boleta','BOL-001007','2026-11-26',31084.03,5905.97,0.00,36990.00,'credito','Emitida',6,NULL,1,NULL),
+(23,'Boleta','BOL-001008','2026-11-26',47236.97,8975.03,18738.00,56212.00,'credito','Emitida',5,NULL,1,NULL);
 /*!40000 ALTER TABLE `venta` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
@@ -2609,7 +2797,7 @@ CREATE TABLE `ventadetalle` (
   KEY `IdVariante` (`IdVariante`),
   CONSTRAINT `ventadetalle_ibfk_1` FOREIGN KEY (`IdVenta`) REFERENCES `venta` (`IdVenta`),
   CONSTRAINT `ventadetalle_ibfk_2` FOREIGN KEY (`IdVariante`) REFERENCES `varianteproducto` (`IdVariante`)
-) ENGINE=InnoDB AUTO_INCREMENT=31 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=36 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -2643,7 +2831,12 @@ INSERT INTO `ventadetalle` VALUES
 (22,10,3,3,14993.33,44980.00),
 (28,17,5,12,24990.00,299880.00),
 (29,18,9,7,21990.00,153930.00),
-(30,19,1,10,23990.00,239900.00);
+(30,19,1,10,23990.00,239900.00),
+(31,20,9,5,21990.00,109950.00),
+(32,20,12,4,139990.00,559960.00),
+(33,21,5,1,24990.00,24990.00),
+(34,22,2,1,36990.00,36990.00),
+(35,23,3,5,14990.00,74950.00);
 /*!40000 ALTER TABLE `ventadetalle` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -3192,4 +3385,4 @@ DELIMITER ;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-11-25 22:54:46
+-- Dump completed on 2026-11-26 15:11:12

@@ -23,6 +23,8 @@ namespace trabajo_ing_software
         protected global::System.Web.UI.WebControls.Label lblMensaje;
         protected global::System.Web.UI.WebControls.Panel pnlFormulario;
         protected global::System.Web.UI.WebControls.LinkButton btnCerrarForm;
+        protected global::System.Web.UI.WebControls.Panel pnlMensajeModal;
+        protected global::System.Web.UI.WebControls.Label lblMensajeModal;
         protected global::System.Web.UI.WebControls.DropDownList ddlRecepcion;
         protected global::System.Web.UI.WebControls.TextBox txtFecha;
         protected global::System.Web.UI.WebControls.DropDownList ddlLote;

@@ -16,6 +16,10 @@ namespace trabajo_ing_software
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            Response.Cache.SetCacheability(System.Web.HttpCacheability.NoCache);
+            Response.Cache.SetNoStore();
+            Response.Cache.SetExpires(DateTime.UtcNow.AddDays(-1));
+
             if (Session["IdUsuario"] == null)
             {
                 Response.Redirect("Login.aspx");
@@ -35,6 +39,7 @@ namespace trabajo_ing_software
             {
                 lblBienvenida.Text = Convert.ToString(Session["NombreUsuario"]);
                 txtFechaPago.Text = DateTime.Today.ToString("yyyy-MM-dd");
+                SincronizarRecepcionesSinCuenta();
                 CargarLaboratoriosFiltro();
                 CargarPeriodosAbiertos();
                 CargarCuentasPendientesCombo();
@@ -44,8 +49,83 @@ namespace trabajo_ing_software
             }
         }
 
+        private void SincronizarRecepcionesSinCuenta()
+        {
+            try
+            {
+                int idUsuarioActual = Session["IdUsuario"] != null ? Convert.ToInt32(Session["IdUsuario"]) : 1;
+                var faltantes = new System.Collections.Generic.List<Tuple<int, int>>();
+
+                using (MySqlConnection con = ConexionErp.Crear(connectionString))
+                {
+                    con.Open();
+
+                    string sqlFaltantes = @"
+                        SELECT r.IdRecepcion, IFNULL(r.IdUsuario, @IdUsu) AS IdUsuario
+                        FROM recepcioncompra r
+                        INNER JOIN detallerecepcion d ON d.IdRecepcion = r.IdRecepcion
+                        WHERE NOT EXISTS (SELECT 1 FROM cuentaporpagar cp WHERE cp.IdRecepcion = r.IdRecepcion)
+                        GROUP BY r.IdRecepcion, r.IdUsuario
+                        HAVING SUM(d.Cantidad * d.CostoUnitario) > 0
+                        ORDER BY r.IdRecepcion ASC";
+
+                    using (MySqlCommand cmd = new MySqlCommand(sqlFaltantes, con))
+                    {
+                        cmd.Parameters.AddWithValue("@IdUsu", idUsuarioActual);
+                        using (MySqlDataReader dr = cmd.ExecuteReader())
+                        {
+                            while (dr.Read())
+                            {
+                                faltantes.Add(Tuple.Create(Convert.ToInt32(dr["IdRecepcion"]), Convert.ToInt32(dr["IdUsuario"])));
+                            }
+                        }
+                    }
+
+                    foreach (var item in faltantes)
+                    {
+                        try
+                        {
+                            using (MySqlCommand cmdSp = new MySqlCommand("usp_CrearCuentaPorPagar", con))
+                            {
+                                cmdSp.CommandType = CommandType.StoredProcedure;
+                                cmdSp.Parameters.AddWithValue("p_IdRecepcion", item.Item1);
+                                cmdSp.Parameters.AddWithValue("p_IdUsuario", item.Item2);
+                                cmdSp.ExecuteNonQuery();
+                            }
+                        }
+                        catch (Exception exSp)
+                        {
+                            System.Diagnostics.Trace.TraceWarning("No se pudo sincronizar CxP para recepción " + item.Item1 + ": " + exSp.Message);
+                        }
+                    }
+
+                    string sqlSyncEstado = @"
+                        UPDATE cuentaporpagar cp
+                        LEFT JOIN (SELECT IdCuentaPagar, SUM(Monto) AS Pagado FROM pagoproveedor GROUP BY IdCuentaPagar) p
+                            ON p.IdCuentaPagar = cp.IdCuentaPagar
+                        LEFT JOIN (SELECT IdRecepcion, SUM(MontoAplicado) AS Credito FROM devolucionproveedor WHERE Estado = 'Aceptado' GROUP BY IdRecepcion) dpc
+                            ON dpc.IdRecepcion = cp.IdRecepcion
+                        SET cp.Estado = CASE
+                            WHEN (cp.Monto - IFNULL(p.Pagado, 0) - IFNULL(dpc.Credito, 0)) <= 0 THEN 'Pagada'
+                            WHEN (IFNULL(p.Pagado, 0) + IFNULL(dpc.Credito, 0)) > 0 THEN 'Parcial'
+                            ELSE 'Pendiente'
+                        END";
+
+                    using (MySqlCommand cmdEstado = new MySqlCommand(sqlSyncEstado, con))
+                    {
+                        cmdEstado.ExecuteNonQuery();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceWarning("Error al sincronizar Cuentas por Pagar: " + ex.Message);
+            }
+        }
+
         private void CargarLaboratoriosFiltro()
         {
+            string previo = ddlFiltroLab.SelectedValue;
             ddlFiltroLab.Items.Clear();
             ddlFiltroLab.Items.Add(new ListItem("Todos los Laboratorios", ""));
 
@@ -60,6 +140,11 @@ namespace trabajo_ing_software
                         ddlFiltroLab.Items.Add(new ListItem(dr["RazonSocial"].ToString(), dr["IdLaboratorio"].ToString()));
                     }
                 }
+            }
+
+            if (!string.IsNullOrEmpty(previo) && ddlFiltroLab.Items.FindByValue(previo) != null)
+            {
+                ddlFiltroLab.SelectedValue = previo;
             }
         }
 
@@ -102,7 +187,7 @@ namespace trabajo_ing_software
                            LEFT JOIN (SELECT IdRecepcion,SUM(MontoAplicado) AS Credito FROM devolucionproveedor WHERE Estado='Aceptado' GROUP BY IdRecepcion) dpc
                                   ON dpc.IdRecepcion=cp.IdRecepcion
                            WHERE (cp.Monto - IFNULL(p.Pagado, 0) - IFNULL(dpc.Credito,0)) > 0
-                           ORDER BY DATE_ADD(r.FechaRecepcion, INTERVAL IFNULL(l.DiasPago, 30) DAY) ASC";
+                           ORDER BY r.FechaRecepcion DESC, cp.IdCuentaPagar DESC";
 
             using (MySqlConnection con = ConexionErp.Crear(connectionString))
             using (MySqlCommand cmd = new MySqlCommand(sql, con))
@@ -209,9 +294,10 @@ namespace trabajo_ing_software
             string busq = (txtBuscar.Text ?? "").Trim();
             string idLab = ddlFiltroLab.SelectedValue;
             string estado = ddlFiltroEstado.SelectedValue;
+            string orden = ddlOrdenar != null ? ddlOrdenar.SelectedValue : "RECIENTES";
 
             string sql = @"SELECT t.* FROM (
-                               SELECT cp.IdCuentaPagar, cp.IdRecepcion, oc.NumeroOC,
+                               SELECT cp.IdCuentaPagar, cp.IdRecepcion, oc.NumeroOC, IFNULL(r.GuiaDespacho, '') AS GuiaDespacho,
                                       l.IdLaboratorio, l.RazonSocial AS Laboratorio, l.Rut, IFNULL(l.DiasPago, 30) AS DiasPago,
                                       r.FechaRecepcion,
                                       DATE_ADD(r.FechaRecepcion, INTERVAL IFNULL(l.DiasPago, 30) DAY) AS FechaVencimiento,
@@ -239,7 +325,7 @@ namespace trabajo_ing_software
 
             if (!string.IsNullOrEmpty(busq))
             {
-                sql += @" AND (t.Laboratorio LIKE @Busq OR t.Rut LIKE @Busq OR t.NumeroOC LIKE @Busq
+                sql += @" AND (t.Laboratorio LIKE @Busq OR t.Rut LIKE @Busq OR t.NumeroOC LIKE @Busq OR t.GuiaDespacho LIKE @Busq
                               OR CONCAT('CXP-', LPAD(t.IdCuentaPagar, 4, '0')) LIKE @Busq
                               OR CONCAT('REC-', LPAD(t.IdRecepcion, 4, '0')) LIKE @Busq)";
             }
@@ -254,7 +340,10 @@ namespace trabajo_ing_software
             else if (estado == "Pagada")
                 sql += " AND t.SaldoPendiente <= 0";
 
-            sql += " ORDER BY CASE WHEN t.SaldoPendiente > 0 THEN 0 ELSE 1 END, t.FechaVencimiento ASC, t.IdCuentaPagar DESC";
+            if (orden == "VENCIMIENTO")
+                sql += " ORDER BY CASE WHEN t.SaldoPendiente > 0 THEN 0 ELSE 1 END, t.FechaVencimiento ASC, t.IdCuentaPagar DESC";
+            else
+                sql += " ORDER BY CASE WHEN t.SaldoPendiente > 0 THEN 0 ELSE 1 END, t.FechaRecepcion DESC, t.IdCuentaPagar DESC";
 
             using (MySqlConnection con = ConexionErp.Crear(connectionString))
             using (MySqlCommand cmd = new MySqlCommand(sql, con))
@@ -345,15 +434,20 @@ namespace trabajo_ing_software
         {
             pnlFormPago.Visible = !pnlFormPago.Visible;
             lblMensaje.Visible = false;
+            pnlMensajeModal.Visible = false;
             if (pnlFormPago.Visible)
             {
+                SincronizarRecepcionesSinCuenta();
                 CargarCuentasPendientesCombo();
+                CargarListadoCuentas();
+                CalcularKPIs();
             }
         }
 
         protected void btnCancelarPago_Click(object sender, EventArgs e)
         {
             pnlFormPago.Visible = false;
+            pnlMensajeModal.Visible = false;
         }
 
         protected void btnRegistrarPago_Click(object sender, EventArgs e)
@@ -501,6 +595,8 @@ namespace trabajo_ing_software
 
                         trans.Commit();
 
+                        pnlFormPago.Visible = false;
+                        pnlMensajeModal.Visible = false;
                         MostrarMensaje(string.Format("Pago PAG-{0:D4} por {1:C0} registrado y contabilizado (Asiento #{2}). Cuenta marcada como {3}.",
                             nuevoIdPago, montoPago, idAsiento, nuevoEstado), true);
                     }
@@ -547,6 +643,8 @@ namespace trabajo_ing_software
             if (e.CommandName == "PrepararPago")
             {
                 pnlFormPago.Visible = true;
+                pnlMensajeModal.Visible = false;
+                lblMensaje.Visible = false;
                 CargarCuentasPendientesCombo();
                 string idCxp = Convert.ToString(e.CommandArgument);
                 if (ddlCuentaPago.Items.FindByValue(idCxp) != null)
@@ -633,7 +731,22 @@ namespace trabajo_ing_software
 
         protected void Filtro_Changed(object sender, EventArgs e)
         {
+            SincronizarRecepcionesSinCuenta();
+            CargarCuentasPendientesCombo();
             CargarListadoCuentas();
+            CargarHistorialPagos();
+            CalcularKPIs();
+        }
+
+        protected void btnActualizar_Click(object sender, EventArgs e)
+        {
+            lblMensaje.Visible = false;
+            SincronizarRecepcionesSinCuenta();
+            CargarLaboratoriosFiltro();
+            CargarCuentasPendientesCombo();
+            CargarListadoCuentas();
+            CargarHistorialPagos();
+            CalcularKPIs();
         }
 
         protected void btnLimpiar_Click(object sender, EventArgs e)
@@ -641,7 +754,13 @@ namespace trabajo_ing_software
             txtBuscar.Text = "";
             ddlFiltroLab.SelectedIndex = 0;
             ddlFiltroEstado.SelectedIndex = 0;
+            if (ddlOrdenar != null && ddlOrdenar.Items.Count > 0)
+                ddlOrdenar.SelectedIndex = 0;
+            SincronizarRecepcionesSinCuenta();
+            CargarCuentasPendientesCombo();
             CargarListadoCuentas();
+            CargarHistorialPagos();
+            CalcularKPIs();
         }
 
         protected string FormatDiasRestantes(object diasObj, object saldoObj)
@@ -666,6 +785,14 @@ namespace trabajo_ing_software
 
         private void MostrarMensaje(string msg, bool exito)
         {
+            if (!exito && pnlFormPago.Visible)
+            {
+                lblMensaje.Visible = false;
+                pnlMensajeModal.Visible = true;
+                lblMensajeModal.Text = msg;
+                return;
+            }
+            pnlMensajeModal.Visible = false;
             lblMensaje.Text = msg;
             lblMensaje.Visible = true;
             lblMensaje.Style["background-color"] = exito ? "#E8F8F0" : "#FDEDEC";
